@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#e7f3ef" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#e7f3ef" media="(prefers-color-scheme: dark)">
@@ -17,6 +17,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/pulse-app.css') }}?v={{ filemtime(public_path('css/pulse-app.css')) }}">
+    <script>
+    (function () {
+        function fitPulseViewport() {
+            if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+        }
+        fitPulseViewport();
+        window.addEventListener('resize', fitPulseViewport);
+        window.addEventListener('orientationchange', fitPulseViewport);
+        window.addEventListener('touchstart', fitPulseViewport, { passive: true });
+        window.addEventListener('focusout', function () { setTimeout(fitPulseViewport, 60); });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', fitPulseViewport);
+            window.visualViewport.addEventListener('scroll', fitPulseViewport);
+        }
+    })();
+    </script>
     <script>
     (function () {
         var mode = @json($pulseBoot ?? 'app');
@@ -96,6 +112,12 @@
     if (!navigator.onLine) document.body.classList.add('is-offline');
     window.addEventListener('offline', function () { document.body.classList.add('is-offline'); });
     window.addEventListener('online', function () { document.body.classList.remove('is-offline'); });
+    document.addEventListener('click', function (event) {
+        var row = event.target.closest('tr');
+        if (!row || event.target.closest('a')) return;
+        var link = row.querySelector('a.row-link');
+        if (link) window.location.href = link.href;
+    });
     </script>
     @stack('scripts')
 </body>

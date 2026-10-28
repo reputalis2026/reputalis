@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0f766e">
     <title>Reputalis</title>
     @include('pulse-pwa-head')
@@ -13,6 +13,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            padding-top: constant(safe-area-inset-top);
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: constant(safe-area-inset-bottom);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
             background: #f4f7f6;
             color: #12353c;
             font-family: system-ui, sans-serif;

@@ -17,6 +17,10 @@
 html, body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
     background: var(--bg);
     color: var(--ink);
     color-scheme: light;
@@ -24,7 +28,8 @@ html, body {
 }
 
 body {
-    min-height: 100dvh;
+    position: fixed;
+    inset: 0;
 }
 
 a { color: inherit; text-decoration: none; }
@@ -33,9 +38,28 @@ button, input { font-family: inherit; }
 
 .pulse-app {
     width: min(430px, 100%);
+    height: 100%;
+    min-height: 0;
     margin: 0 auto;
-    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: manipulation;
     background: var(--bg);
+}
+
+.pulse-app:not(:has(.home)) {
+    padding-top: constant(safe-area-inset-top);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: constant(safe-area-inset-bottom);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pulse-app > :not(.home) {
+    flex-shrink: 0;
 }
 
 .offline {
@@ -94,13 +118,14 @@ html.pulse-launching #pulse-launch { display: flex; }
 html.pulse-launching .pulse-app { visibility: hidden; }
 
 .splash, .login-screen {
-    min-height: 100dvh;
+    min-height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 32px 24px;
+    padding: calc(32px + constant(safe-area-inset-top)) 24px calc(32px + constant(safe-area-inset-bottom));
+    padding: calc(32px + env(safe-area-inset-top, 0px)) 24px calc(32px + env(safe-area-inset-bottom, 0px));
     background: #e7f3ef;
 }
 
@@ -208,38 +233,46 @@ html.pulse-launching .pulse-app { visibility: hidden; }
 
 html:has(.home),
 body:has(.home) {
-    height: 100dvh;
+    height: 100%;
     overflow: hidden;
 }
 
 body:has(.home) .pulse-app {
     width: 100%;
     max-width: none;
-    height: 100dvh;
+    height: 100%;
     min-height: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    padding: 0;
     container-type: size;
 }
 
 .home {
     flex: 1 1 auto;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: auto;
+    max-height: none;
     min-height: 0;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: clamp(4px, 1cqh, 14px);
-    padding: clamp(6px, 1cqh, 16px) clamp(10px, 1.8cqw, 24px) calc(clamp(6px, 1cqh, 16px) + env(safe-area-inset-bottom));
+    padding: clamp(6px, 1cqh, 16px) clamp(10px, 1.8cqw, 24px);
+    padding-top: calc(clamp(6px, 1cqh, 16px) + constant(safe-area-inset-top));
+    padding-top: calc(clamp(6px, 1cqh, 16px) + env(safe-area-inset-top, 0px));
+    padding-bottom: 0;
     overflow: hidden;
     background: #F5F8F9;
 }
 
-body:has(.home) .home {
-    height: auto;
-    max-height: none;
+body:has(.login-screen),
+body:has(.login-screen) .pulse-app {
+    background: #e7f3ef;
+}
+
+.login-screen {
+    flex: 1 1 auto;
 }
 
 .home-nav {
@@ -299,9 +332,9 @@ body:has(.home) .home {
     overflow: hidden;
 }
 
-.home-internal { flex: 1.05 1 0; min-height: min-content; }
-.home-external { flex: 1.36 1 0; min-height: min-content; }
-.home-sector { flex: 0.62 1 0; }
+.home-internal { flex: 1.05 1 0; min-height: 0; }
+.home-external { flex: 1.36 1 0; min-height: 0; }
+.home-sector { flex: 0.62 1 0; min-height: 0; }
 
 .home .card {
     background: #DFE7E4;
@@ -758,7 +791,7 @@ body:has(.home) .home {
 .mejoras .points .table th.num { text-align: center; }
 .mejoras .points .table td.num,
 .mejoras .points .table tr.is-total td { font-weight: 700; }
-.mejoras .points tbody tr { position: relative; }
+.mejoras .points tbody tr:has(.row-link) { cursor: pointer; }
 .mejoras .points .who {
     display: flex;
     align-items: flex-start;
@@ -769,7 +802,6 @@ body:has(.home) .home {
 .mejoras .points .dot { flex: none; width: 9px; height: 9px; margin: 4px 0 0; }
 .mejoras .points .chev { color: #b7c6cb; font-size: 22px; text-align: right; }
 .mejoras .points .row-link { color: inherit; }
-.mejoras .points .row-link::after { content: ""; position: absolute; inset: 0; }
 .mejoras .line-hint { margin: 8px 0 0; font-size: 12px; color: #8aa0a6; }
 .mejoras .line-tip {
     display: none;
@@ -1090,7 +1122,7 @@ body:has(.home) .home {
     white-space: nowrap;
 }
 .equipo .table td { padding: 16px 2px; border-top-color: #e7eef0; }
-.equipo .table tbody tr { position: relative; }
+.equipo .table tbody tr:has(.row-link) { cursor: pointer; }
 .equipo .c-rank { width: 28px; }
 .equipo .c-nota { width: 56px; }
 .equipo .c-enc { width: 78px; }
@@ -1104,7 +1136,6 @@ body:has(.home) .home {
 .equipo .table th.num { text-align: center; font-weight: 700; }
 .equipo .chev { width: 16px; text-align: right; color: #b7c6cb; font-size: 22px; line-height: 1; }
 .equipo .row-link { color: inherit; }
-.equipo .row-link::after { content: ""; position: absolute; inset: 0; }
 
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 4px; }
@@ -1679,18 +1710,87 @@ body:has(.home) .home {
 .sector-list .card { padding: 8px 8px 4px; }
 .sector-list .block-title { margin-bottom: 4px; }
 
+@media (max-height: 920px) {
+    .home { gap: 6px; }
+    .home .card { padding: 8px 10px; }
+    .home-nav a { min-height: 48px; font-size: 12px; }
+    .home-nav svg { width: 28px; height: 28px; }
+    .home-actions a { min-height: 44px; font-size: 15px; padding: 6px 8px; }
+    .home-actions svg { width: 22px; height: 22px; }
+    .home-internal .bar-track,
+    .home-external .bar-track { height: 36px; }
+    .home-internal.home-card h2,
+    .home-external.home-card h2,
+    .home-sector.home-card h2 { font-size: 16px; }
+}
+
 @media (max-height: 720px) {
     .home-internal .bar-track,
     .home-external .bar-track { height: clamp(22px, 4.7cqh, 40px); }
 }
 
 @media (max-height: 600px) {
-    .home { gap: 4px; padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+    .home {
+        gap: 4px;
+        padding-top: calc(4px + env(safe-area-inset-top, 0px));
+        padding-bottom: 0;
+    }
     .home .card { padding: 6px 8px; }
     .home-nav a { min-height: 34px; }
     .home-actions a { min-height: 36px; }
     .home-internal .bar-track,
     .home-external .bar-track { height: 22px; }
+}
+
+@media (max-height: 500px) {
+    .home-internal,
+    .home-external,
+    .home-sector,
+    .home-external-mid,
+    .home-sector .sector-home { min-height: 0; }
+    .home { gap: 2px; }
+    .home .card { padding: 4px 6px; }
+    .home-nav a { min-height: 26px; font-size: 11px; }
+    .home-nav svg { width: 16px; height: 16px; }
+    .home-actions a { min-height: 30px; font-size: 12px; padding: 4px 8px; }
+    .home-actions svg { width: 16px; height: 16px; }
+    .home-internal.home-card h2,
+    .home-external.home-card h2,
+    .home-sector.home-card h2 { font-size: 13px; }
+    .home-internal .kpi strong,
+    .home-external .kpis .kpi > strong,
+    .home-external .today-note b,
+    .home-external-mid strong,
+    .home-sector .sector-kpi strong,
+    .home-internal .today-note b { font-size: 16px; }
+    .home-internal .today-note .today-empty { font-size: 13px; line-height: 1.1; }
+    .home-internal .bar-track,
+    .home-external .bar-track { height: 12px; }
+    .home-internal-foot.home-foot,
+    .home-external-foot.home-foot,
+    .home-external-mid { margin-top: 2px; }
+    .home-internal .kpi,
+    .home-external .kpis .kpi { padding: 2px 4px; }
+    .home-external-mid > div { padding: 0; }
+    .home-external-mid span { font-size: 10px; line-height: 1.05; }
+    .home-external .today-note b,
+    .home-internal .today-note b { line-height: 1; }
+    .home-external .bar-col em { height: 10px; line-height: 10px; margin-top: 0; font-size: 9px; }
+    .home-internal .bar-count,
+    .home-external .bar-count { font-size: 9px; margin-bottom: 0; }
+    .home-external-foot .muted,
+    .home-internal .muted { font-size: 10px; line-height: 1.1; }
+    .home-sector .sector-banner p { font-size: 11px; }
+}
+
+@media (max-height: 420px) {
+    .home { gap: 1px; }
+    .home-nav a { min-height: 22px; }
+    .home-actions a { min-height: 26px; }
+    .home-internal .bar-track,
+    .home-external .bar-track { height: 10px; }
+    .home-sector .sub { margin-bottom: 0; }
+    .home-sector .sector-banner p { font-size: 10px; line-height: 1.15; }
 }
 
 @media (max-width: 360px) {

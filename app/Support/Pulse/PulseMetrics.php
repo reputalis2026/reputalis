@@ -44,6 +44,7 @@ final class PulseMetrics
         if (is_array($external)) {
             $delta = $this->periodReviewDelta($client, 'hoy');
             $external['reviews_today'] = $delta['reviews'];
+            $external['today_average_label'] = $this->starsAverageLabel($delta['stars']);
             $external['distribution'] = $this->distribution($delta['stars']);
         }
         $counts = $this->counts($client, $readSurveyIds);
@@ -149,16 +150,19 @@ final class PulseMetrics
         $captured = $snapshot->captured_at?->timezone($this->timezone());
         $reviews = (int) $snapshot->reviews_total;
         $distribution = $this->distribution($stars);
+        $googleLabel = PulseFormat::decimal($google, 1);
         if ($period !== 'acumulado') {
             $delta = $this->periodReviewDelta($client, $period);
             $reviews = $delta['reviews'];
             $distribution = $this->distribution($delta['stars']);
+            $google = $this->starsAverage($delta['stars']);
+            $googleLabel = $this->starsAverageLabel($delta['stars']);
         }
 
         return [
             'empty' => false,
             'google' => $google,
-            'google_label' => PulseFormat::decimal($google, 1),
+            'google_label' => $googleLabel,
             'real' => $raw,
             'real_label' => PulseFormat::decimal($raw, 2),
             'reviews' => $reviews,
@@ -494,6 +498,39 @@ final class PulseMetrics
             'alerts' => $google + $internal,
             'notifications' => 0,
         ];
+    }
+
+    /**
+     * @param  array<int, int>  $stars
+     */
+    private function starsAverage(array $stars): ?float
+    {
+        $total = array_sum($stars);
+        if ($total === 0) {
+            return null;
+        }
+
+        $weighted = 0;
+        foreach ($stars as $score => $count) {
+            $weighted += (int) $score * (int) $count;
+        }
+
+        return $weighted / $total;
+    }
+
+    /**
+     * @param  array<int, int>  $stars
+     */
+    private function starsAverageLabel(array $stars): string
+    {
+        $average = $this->starsAverage($stars);
+        if ($average === null) {
+            return '0';
+        }
+
+        $decimals = abs($average - round($average)) < 0.00001 ? 0 : 1;
+
+        return PulseFormat::decimal($average, $decimals) ?? '0';
     }
 
     /**

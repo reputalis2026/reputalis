@@ -88,7 +88,7 @@
                 <div class="split home-external-foot home-foot">
                     <div class="today-note">
                         <span class="muted today-label">Hoy</span>
-                        <b>{{ $home['today']['empty'] ? '0' : \App\Support\Pulse\PulseFormat::decimal($home['today']['average'], 1) }}</b>
+                        <b>{{ $home['external']['today_average_label'] ?? '0' }}</b>
                         <span class="muted">{{ \App\Support\Pulse\PulseFormat::integer((int) ($home['external']['reviews_today'] ?? 0)) }} reseñas</span>
                     </div>
                     <div>
