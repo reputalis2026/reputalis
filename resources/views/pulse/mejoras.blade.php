@@ -62,30 +62,9 @@
                 <section class="card chart-card">
                     <h3>Evolución de los puntos de mejora</h3>
                     <p class="sub">% de encuestas que señalan cada punto<br>Últimos 6 meses</p>
-                    @include('pulse.partials.lines', ['chart' => $report['series'], 'asPercent' => true, 'legendTop' => true, 'inspect' => true])
-                    <p class="line-tip" role="status"></p>
-                    <p class="line-hint">Toca un punto para consultar el valor exacto.</p>
+                    @include('pulse.partials.lines', ['chart' => $report['series'], 'asPercent' => true, 'legendTop' => true])
                 </section>
             @endif
         @endif
     </main>
 @endsection
-
-@push('scripts')
-<script>
-document.querySelectorAll('.line-hit').forEach(function (dot) {
-    dot.addEventListener('click', function () {
-        var tip = document.querySelector('.line-tip');
-        if (!tip) return;
-        tip.classList.add('is-on');
-        tip.replaceChildren();
-        var name = document.createElement('b');
-        name.className = 'name';
-        name.textContent = dot.dataset.name;
-        var rest = document.createElement('span');
-        rest.textContent = ' · ' + dot.dataset.when + ' · ' + dot.dataset.value;
-        tip.append(name, rest);
-    });
-});
-</script>
-@endpush

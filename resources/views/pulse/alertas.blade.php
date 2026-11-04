@@ -91,10 +91,8 @@ document.querySelectorAll('.filters a').forEach(function (link) {
 
 document.querySelectorAll('details.alert').forEach(function (item) {
     item.addEventListener('toggle', function () {
-        if (!item.open) {
-            markAlertRead(item);
-            return;
-        }
+        if (!item.open) return;
+        markAlertRead(item);
         document.querySelectorAll('details.alert').forEach(function (other) {
             if (other !== item && other.open) other.open = false;
         });

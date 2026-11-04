@@ -2,6 +2,7 @@
 
 @section('content')
     <main class="screen stack mejora">
+        @include('pulse.partials.period', ['period' => $period])
         <p class="lead">Detalle del punto de mejora</p>
         @if($detail['empty'])
             <section class="card">@include('pulse.partials.empty', ['message' => 'Sin encuestas en este periodo'])</section>

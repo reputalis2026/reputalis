@@ -802,20 +802,6 @@ body:has(.login-screen) .pulse-app {
 .mejoras .points .dot { flex: none; width: 9px; height: 9px; margin: 4px 0 0; }
 .mejoras .points .chev { color: #b7c6cb; font-size: 22px; text-align: right; }
 .mejoras .points .row-link { color: inherit; }
-.mejoras .line-hint { margin: 8px 0 0; font-size: 12px; color: #8aa0a6; }
-.mejoras .line-tip {
-    display: none;
-    margin: 10px 0 0;
-    padding: 8px 12px;
-    border-radius: 12px;
-    background: #e7f6f8;
-    color: var(--ink);
-    font-size: 14px;
-    font-weight: 700;
-    text-align: center;
-}
-.mejoras .line-tip .name { color: #1a8ec8; }
-.mejoras .line-tip.is-on { display: block; }
 .legend.is-top { margin: 0 0 8px; }
 .legend.is-top .mk { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 0; background: currentColor; vertical-align: -1px; }
 .legend.is-top .mk-circle { border-radius: 99px; }
@@ -829,8 +815,6 @@ body:has(.login-screen) .pulse-app {
     border-bottom: 8px solid currentColor;
     vertical-align: -1px;
 }
-.line-hit { cursor: pointer; }
-
 .externa > .muted { margin: -4px 2px 0; font-size: 13px; }
 
 .goal-head {

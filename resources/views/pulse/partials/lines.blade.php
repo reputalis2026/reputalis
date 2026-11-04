@@ -3,7 +3,6 @@
     $area = $area ?? false;
     $zoom = $zoom ?? false;
     $legendTop = $legendTop ?? false;
-    $inspect = $inspect ?? false;
     $labels = $chart['labels'] ?? [];
     $series = $chart['series'] ?? [];
     $width = $legendTop ? 360 : ($area ? 360 : 320);
@@ -167,14 +166,6 @@
                     @else
                         <circle cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="4" fill="{{ $serie['color'] }}"/>
                     @endif
-                @endforeach
-            @endif
-            @if($inspect)
-                @foreach($pts as $pt)
-                    <circle class="line-hit" cx="{{ $pt['x'] }}" cy="{{ $pt['y'] }}" r="{{ abs($pt['dx'] ?? 0) > 0 ? 11 : 9 }}" fill="transparent"
-                        data-name="{{ $serie['name'] }}"
-                        data-when="{{ $labels[$pt['i']] ?? '' }}"
-                        data-value="{{ str_replace('.', ',', (string) $pt['v']) }} %"/>
                 @endforeach
             @endif
             @if($area)

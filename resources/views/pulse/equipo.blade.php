@@ -2,6 +2,7 @@
 
 @section('content')
     <main class="screen equipo">
+        @include('pulse.partials.period', ['period' => $period])
         <p class="sub">Mejor valoración primero</p>
         @if($team['ranked'] === [] && $team['unranked'] === [])
             <section class="card">@include('pulse.partials.empty', ['message' => 'Sin empleados activos'])</section>

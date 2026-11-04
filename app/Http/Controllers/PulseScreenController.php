@@ -40,7 +40,7 @@ class PulseScreenController extends Controller
     public function interna(Request $request, string $clientCode): View
     {
         $client = $this->client($clientCode);
-        $period = $this->period($request, 'interna');
+        $period = $this->period($request);
 
         return view('pulse.interna', array_merge($this->frame($client, 'Reputación interna'), [
             'period' => $period,
@@ -52,7 +52,7 @@ class PulseScreenController extends Controller
     public function externa(Request $request, string $clientCode): View
     {
         $client = $this->client($clientCode);
-        $period = $this->period($request, 'externa');
+        $period = $this->period($request);
 
         return view('pulse.externa', array_merge($this->frame($client, 'Reputación externa'), [
             'period' => $period,
@@ -80,19 +80,21 @@ class PulseScreenController extends Controller
         ]));
     }
 
-    public function equipo(string $clientCode): View
+    public function equipo(Request $request, string $clientCode): View
     {
         $client = $this->client($clientCode);
+        $period = $this->period($request);
 
         return view('pulse.equipo', array_merge($this->frame($client, 'Equipo'), [
-            'team' => $this->metrics->team($client),
+            'period' => $period,
+            'team' => $this->metrics->team($client, $period),
         ]));
     }
 
     public function empleado(Request $request, string $clientCode, string $employee): View
     {
         $client = $this->client($clientCode);
-        $period = $this->period($request, 'empleado');
+        $period = $this->period($request);
         $detail = $this->metrics->employee($client, $employee, $period);
         abort_if($detail === null, 404);
 
@@ -105,7 +107,7 @@ class PulseScreenController extends Controller
     public function mejoras(Request $request, string $clientCode): View
     {
         $client = $this->client($clientCode);
-        $period = $this->period($request, 'mejoras');
+        $period = $this->period($request);
 
         return view('pulse.mejoras', array_merge($this->frame($client, 'Puntos de mejora'), [
             'period' => $period,
@@ -116,7 +118,7 @@ class PulseScreenController extends Controller
     public function mejora(Request $request, string $clientCode, string $option): View
     {
         $client = $this->client($clientCode);
-        $period = $this->period($request, 'mejoras');
+        $period = $this->period($request);
         $detail = $this->metrics->improvementDetail($client, $option, $period);
         abort_if($detail === null, 404);
 
@@ -257,18 +259,11 @@ class PulseScreenController extends Controller
         ];
     }
 
-    private function period(Request $request, string $module): string
+    private function period(Request $request): string
     {
-        $key = 'pulse_period.'.$module;
         $incoming = trim((string) $request->query('periodo', ''));
-        if (in_array($incoming, PulseMetrics::PERIODS, true)) {
-            $request->session()->put($key, $incoming);
-            $request->session()->save();
-        }
 
-        $stored = (string) $request->session()->get($key, 'acumulado');
-
-        return in_array($stored, PulseMetrics::PERIODS, true) ? $stored : 'acumulado';
+        return in_array($incoming, PulseMetrics::PERIODS, true) ? $incoming : 'acumulado';
     }
 
     /**

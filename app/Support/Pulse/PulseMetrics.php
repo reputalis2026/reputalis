@@ -229,10 +229,9 @@ final class PulseMetrics
     /**
      * @return array{ranked: array<int, array<string, mixed>>, unranked: array<int, array<string, mixed>>, total_ranked: int}
      */
-    public function team(Client $client): array
+    public function team(Client $client, string $period = 'acumulado'): array
     {
-        $min = max(1, (int) config('elpulso.min_sample', 10));
-        $rows = $this->employeeAggregates($client->id);
+        $rows = $this->employeeAggregates($client->id, $period);
         $employees = Employee::query()
             ->where('client_id', $client->id)
             ->where('is_active', true)
@@ -253,7 +252,7 @@ final class PulseMetrics
                 'average_label' => PulseFormat::decimal($average, 2),
                 'incidents' => (int) ($stats->incidents ?? 0),
             ];
-            if ($surveys >= $min && $average !== null) {
+            if ($surveys > 0) {
                 $ranked[] = $item;
             } else {
                 $unranked[] = $item;
@@ -278,7 +277,6 @@ final class PulseMetrics
             'ranked' => $ranked,
             'unranked' => $unranked,
             'total_ranked' => count($ranked),
-            'min_sample' => $min,
         ];
     }
 
@@ -689,11 +687,17 @@ final class PulseMetrics
     /**
      * @return Collection<string, object>
      */
-    private function employeeAggregates(string $clientId): Collection
+    private function employeeAggregates(string $clientId, string $period = 'acumulado'): Collection
     {
-        return CsatSurvey::query()
+        $query = CsatSurvey::query()
             ->where('client_id', $clientId)
-            ->whereNotNull('employee_id')
+            ->whereNotNull('employee_id');
+        $window = $this->queryWindow($this->bounds($period));
+        if ($window !== null) {
+            $query->whereBetween('created_at', $window);
+        }
+
+        return $query
             ->select([
                 'employee_id',
                 DB::raw('COUNT(*) as surveys'),
