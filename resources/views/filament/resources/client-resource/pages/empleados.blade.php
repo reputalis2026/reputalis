@@ -125,18 +125,6 @@
                         {{ __('employees.empty.read_only') }}
                     @endif
                 </p>
-                @if ($canEdit)
-                    <div class="mt-6">
-                        <x-filament::button
-                            tag="a"
-                            :href="\App\Filament\Resources\EmployeeResource::getUrl('create') . '?client_id=' . $record->id"
-                            color="primary"
-                            icon="heroicon-o-plus"
-                        >
-                            {{ __('employees.actions.add') }}
-                        </x-filament::button>
-                    </div>
-                @endif
             </div>
         </x-filament::section>
     @else

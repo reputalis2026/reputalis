@@ -10,11 +10,10 @@ class SectorSeeder extends Seeder
     public function run(): void
     {
         $defaults = [
-            ['name' => 'Farmacia', 'sort_order' => 1],
-            ['name' => 'Herbolario', 'sort_order' => 2],
-            ['name' => 'Parafarmacia', 'sort_order' => 3],
-            ['name' => 'Centro de salud', 'sort_order' => 4],
-            ['name' => 'Otro', 'sort_order' => 99],
+            ['name' => 'Farmacias', 'sort_order' => 1],
+            ['name' => 'Clínica medicina estética', 'sort_order' => 2],
+            ['name' => 'Clínicas dentales', 'sort_order' => 3],
+            ['name' => 'Gimnasio', 'sort_order' => 4],
         ];
 
         foreach ($defaults as $sector) {

@@ -85,25 +85,26 @@ class CreateEmployee extends CreateRecord
         return ClientResource::getUrl('index');
     }
 
+    public function getPanelBackUrl(): string
+    {
+        $clientId = request()->query('client_id') ?: ($this->data['client_id'] ?? null);
+        if (filled($clientId)) {
+            $client = Client::query()->find($clientId);
+            if ($client && ClientResource::canView($client)) {
+                return ClientResource::getUrl('empleados', ['record' => $client]);
+            }
+        }
+
+        return ClientResource::getUrl('index');
+    }
+
     protected function getFormActions(): array
     {
-        $cancelUrl = function (): string {
-            $clientId = request()->query('client_id') ?: ($this->data['client_id'] ?? null);
-            if (filled($clientId)) {
-                $client = Client::query()->find($clientId);
-                if ($client && ClientResource::canView($client)) {
-                    return ClientResource::getUrl('empleados', ['record' => $client]);
-                }
-            }
-
-            return ClientResource::getUrl('index');
-        };
-
         return [
             $this->getCreateFormAction()->label(__('common.actions.create')),
             Action::make('cancel')
                 ->label(__('common.actions.cancel'))
-                ->url($cancelUrl)
+                ->url(fn (): string => $this->getPanelBackUrl())
                 ->color('gray'),
         ];
     }

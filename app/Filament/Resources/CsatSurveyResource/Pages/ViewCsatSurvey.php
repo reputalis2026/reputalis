@@ -19,6 +19,11 @@ class ViewCsatSurvey extends ViewRecord
         return [];
     }
 
+    public function getPanelBackUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
+
     public function getMaxContentWidth(): \Filament\Support\Enums\MaxWidth|string|null
     {
         return \Filament\Support\Enums\MaxWidth::Full;

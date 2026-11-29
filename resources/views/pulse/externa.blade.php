@@ -2,7 +2,16 @@
 
 @section('content')
     <main class="screen stack externa">
-        @include('pulse.partials.period', ['period' => $period])
+        @include('pulse.partials.period', [
+            'period' => $period,
+            'periodItems' => [
+                ['acumulado', 'Acumulado'],
+                ['hoy', 'Hoy'],
+                ['ayer', 'Ayer'],
+                ['7', '7 días'],
+                ['30', '30 días'],
+            ],
+        ])
         @if($summary === null)
             <section class="card">
                 @include('pulse.partials.empty', [

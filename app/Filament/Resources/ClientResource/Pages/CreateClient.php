@@ -38,6 +38,16 @@ class CreateClient extends CreateRecord
         return __('client.pages.create_title');
     }
 
+    public function getBreadcrumbs(): array
+    {
+        return [];
+    }
+
+    public function getPanelBackUrl(): string
+    {
+        return ClientResource::getUrl('index');
+    }
+
     public function getMaxContentWidth(): \Filament\Support\Enums\MaxWidth|string|null
     {
         return \Filament\Support\Enums\MaxWidth::Full;

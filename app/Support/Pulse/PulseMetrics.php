@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 final class PulseMetrics
 {
-    public const PERIODS = ['acumulado', 'hoy', '7', '30'];
+    public const PERIODS = ['acumulado', 'hoy', 'ayer', '7', '30'];
 
     /**
      * @return array{0: Carbon, 1: Carbon}|null
@@ -26,6 +26,7 @@ final class PulseMetrics
 
         return match ($period) {
             'hoy' => [$now->copy()->startOfDay(), $now->copy()->endOfDay()],
+            'ayer' => [$now->copy()->subDay()->startOfDay(), $now->copy()->subDay()->endOfDay()],
             '7' => [$now->copy()->subDays(6)->startOfDay(), $now->copy()->endOfDay()],
             '30' => [$now->copy()->subDays(29)->startOfDay(), $now->copy()->endOfDay()],
             default => null,

@@ -34,6 +34,11 @@ class EditEmployee extends EditRecord
         return [];
     }
 
+    public function getPanelBackUrl(): string
+    {
+        return $this->getRedirectUrl();
+    }
+
     protected function getRedirectUrl(): string
     {
         if ($this->record->client_id && ClientResource::canView($this->record->client)) {

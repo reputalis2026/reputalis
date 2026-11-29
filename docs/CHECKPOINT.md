@@ -5,6 +5,10 @@ Estado: anotado. No está hecho. No empezar nada hasta que se diga cuál.
 
 Los matices se hablan al abordar cada tarea. Aquí solo queda apuntado y ordenado por dificultad.
 
+## Cosas que decirle al cliente
+
+1. En reputación externa, al pulsar cualquier filtro cambian la nota de Google y las reseñas. El texto de arriba no cambia: sigue «Actualizado hoy» y la hora de la última actualización. Preguntar si en Ayer vale ese mismo texto.
+
 ## Orden por dificultad
 
 De menos a más.
@@ -14,12 +18,12 @@ De menos a más.
 3. [~~A4. «Asesoramiento y soporte» por «Análisis de resultado».~~](#a4) OK
 4. [~~C1. Renombrar las dos bandejas.~~](#c1) OK
 5. [~~D2. Quitar Encuestas CSAT del menú lateral.~~](#d2) OK
-6. [D5. Sectores iniciales.](#d5)
-7. [A2. Filtro Ayer en reputación externa.](#a2)
-8. [B6. Quitar restos de breadcrumb.](#b6)
-9. [B7. Botón de volver arriba.](#b7)
-10. [C7. Quitar el botón de empleado duplicado.](#c7)
-11. [D8. Quitar «Soporte en la app» al crear un distribuidor.](#d8)
+6. [~~D5. Sectores iniciales.~~](#d5) OK
+7. [~~A2. Filtro Ayer en reputación externa.~~](#a2) OK
+8. [~~B6. Quitar restos de breadcrumb.~~](#b6) OK
+9. [~~B7. Botón de volver arriba.~~](#b7) OK
+10. [~~C7. Quitar el botón de empleado duplicado.~~](#c7) OK
+11. [~~D8. Quitar «Soporte en la app» al crear un distribuidor.~~](#d8) OK
 12. [B8. Textos y orden al crear un cliente.](#b8)
 13. [B3. Quitar los logos de cliente.](#b3)
 14. [C5. Quitar Empleados, Certificados e Informes del dashboard del cliente.](#c5)
@@ -59,11 +63,11 @@ La reputación de Google se pide a las 12:00, las 18:00 y las 23:55, hora de Mad
 
 <a id="a2"></a>
 
-### A2. Filtros de reputación externa en la PWA
+### A2. Filtros de reputación externa en la PWA. OK
 
-Hoy la pantalla tiene Acumulado, Hoy, 7 días y 30 días.
+En reputación externa el orden es Acumulado, Hoy, Ayer, 7 días y 30 días.
 
-Añadir Ayer. El orden queda: Acumulado, Hoy, Ayer, 7 días, 30 días.
+Ayer usa el día anterior completo, en hora de Madrid. El resto de pantallas de la PWA no llevan ese filtro.
 
 <a id="a3"></a>
 
@@ -169,15 +173,15 @@ En la tabla se dejan Nombre comercial, Razón social, fecha de inicio, fecha de 
 
 <a id="b6"></a>
 
-### B6. Restos de breadcrumb
+### B6. Restos de breadcrumb. OK
 
-En alguna pantalla se ha quedado el rastro del tipo «Clientes > Crear» o al borrar. Quitarlo donde siga saliendo.
+El rastro del tipo «Clientes > Crear» ya no sale. Tampoco en sectores, empleados ni tokens, ni en la pantalla desde la que se borra.
 
 <a id="b7"></a>
 
-### B7. Volver arriba
+### B7. Volver arriba. OK
 
-Botón para volver arriba en Crear cliente y en las páginas que no lo tengan.
+Arriba de la pantalla hay un botón «Volver». Está en crear cliente y en las fichas de crear, editar y ver que no lo tenían. No es un botón para subir el scroll.
 
 <a id="b8"></a>
 
@@ -275,9 +279,9 @@ Se quita el botón de activo y todo lo demás hasta el logo, foto incluida.
 
 <a id="c7"></a>
 
-### C7. Botón duplicado de empleado
+### C7. Botón duplicado de empleado. OK
 
-Al entrar en empleados de un cliente nuevo salen dos veces el mismo botón. Se deja uno.
+En empleados de un cliente sin empleados queda un solo botón «Añadir empleado», el de arriba. El del centro vacío ya no sale.
 
 <a id="c8"></a>
 
@@ -335,11 +339,11 @@ Hoy esa pantalla enseña logos y fotos de empleados por cliente.
 
 <a id="d5"></a>
 
-### D5. Sectores iniciales
+### D5. Sectores iniciales. OK
 
-Los primeros sectores son Farmacias, clínica medicina estética, clínicas dentales y gimnasio.
+Los sectores de alta son Farmacias, Clínica medicina estética, Clínicas dentales y Gimnasio.
 
-Hoy el alta deja Farmacia, Herbolario, Parafarmacia, Centro de salud y Otro.
+Las fichas que estaban en Farmacia o en Carnicería quedan en Farmacias. Herbolario, Parafarmacia, Centro de salud, Otro y Carnicería ya no salen.
 
 <a id="d6"></a>
 
@@ -357,11 +361,11 @@ El apartado Distribuidores se deja como va a quedar el de Clientes.
 
 <a id="d8"></a>
 
-### D8. Soporte al crear un distribuidor
+### D8. Soporte al crear un distribuidor. OK
 
-Al crear un distribuidor se quita «Soporte en la app».
+Al crear un distribuidor ya no sale «Soporte en la app».
 
-Ese contacto lo pone luego él desde su cuenta, o el superadmin desde la suya, como en D3.
+Ese contacto se pone después, desde la cuenta del distribuidor o desde la del superadmin. En editar el distribuidor el apartado sigue.
 
 <a id="d9"></a>
 
@@ -377,7 +381,7 @@ Al crear un distribuidor se añade un apartado «Condiciones de distribución»,
 
 La reputación interna es ficticia. La externa es la real de Google, con el mismo monitoreo que Casa Balbino desde ya.
 
-En la base ya está Farmacia Cañadas (`CLIEN000020`), con ficha de Google, sin código postal y con el sector Carnicería. No hace falta crearla de cero: hay que dejarla como la demo de farmacias. Apollo Fitness y la clínica de Sandra Hermida no están.
+En la base ya está Farmacia Cañadas (`CLIEN000020`), con ficha de Google y sin código postal. Su sector ya es Farmacias. No hace falta crearla de cero: hay que dejarla como la demo de farmacias. Apollo Fitness y la clínica de Sandra Hermida no están.
 
 Cada cuenta lleva la pregunta de la encuesta, las respuestas de 1, 2 y 3, los empleados ficticios y los códigos postales de la comparativa (A7).
 
@@ -433,6 +437,6 @@ La comparativa usa el sector de la cuenta y los códigos de E1. El número de re
 
 En Herramientas adicionales, solo el superadmin, un apartado para subir el Excel.
 
-Al subirlo elige el sector: Farmacias, gimnasio o clínicas de medicina estética. El archivo entra en la tabla de ese sector y sustituye el listado de ese mes. El anterior se guarda para la evolución.
+Al subirlo elige el sector: Farmacias, Gimnasio o Clínica medicina estética. El archivo entra en la tabla de ese sector y sustituye el listado de ese mes. El anterior se guarda para la evolución.
 
 El distribuidor no sube nada. La comparativa del panel, dentro del cliente, y la de la PWA leen esa misma tabla con los códigos postales de ese cliente.

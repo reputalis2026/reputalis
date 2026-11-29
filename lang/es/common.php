@@ -3,6 +3,7 @@
 return [
     'actions' => [
         'add' => 'Añadir',
+        'back' => 'Volver',
         'back_to_dashboard' => 'Volver al dashboard',
         'cancel' => 'Cancelar',
         'close' => 'Cerrar',

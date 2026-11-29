@@ -27,6 +27,11 @@ class EditDistributor extends EditRecord
         return [];
     }
 
+    public function getPanelBackUrl(): string
+    {
+        return DistributorResource::getUrl('index');
+    }
+
     public function getMaxContentWidth(): \Filament\Support\Enums\MaxWidth|string|null
     {
         return \Filament\Support\Enums\MaxWidth::Full;

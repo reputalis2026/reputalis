@@ -25,6 +25,15 @@ class ViewClient extends ViewRecord
         return [];
     }
 
+    public function getPanelBackUrl(): string
+    {
+        if (auth()->user()?->isClientOwner()) {
+            return ClientResource::getUrl('dashboard', ['record' => $this->getRecord()]);
+        }
+
+        return ClientResource::getUrl('hub', ['record' => $this->getRecord()]);
+    }
+
     public function getRecord(): Model
     {
         $record = parent::getRecord();

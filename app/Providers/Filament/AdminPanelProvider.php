@@ -94,6 +94,10 @@ class AdminPanelProvider extends PanelProvider
                 fn (): string => view('filament.components.client-dashboard-charts-script')->render(),
             )
             ->renderHook(
+                PanelsRenderHook::PAGE_START,
+                fn (): string => view('filament.components.panel-back-link')->render(),
+            )
+            ->renderHook(
                 PanelsRenderHook::BODY_END,
                 fn (): string => view('filament.components.client-panel-preview-bar')->render(),
             )

@@ -257,10 +257,7 @@ class DistributorResource extends Resource
                             ->maxLength(255),
                     ])
                     ->columns(2)
-                    ->visible(fn ($livewire) =>
-                        $livewire instanceof Pages\CreateDistributor ||
-                        $livewire instanceof Pages\EditDistributor
-                    ),
+                    ->visible(fn ($livewire) => $livewire instanceof Pages\EditDistributor),
                 Forms\Components\Toggle::make('is_active')
                     ->label(__('panel.distributors.active_label'))
                     ->default(false)

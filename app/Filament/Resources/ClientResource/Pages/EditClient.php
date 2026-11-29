@@ -237,11 +237,16 @@ class EditClient extends EditRecord
     {
         return Action::make('cancel')
             ->label(__('common.actions.cancel'))
-            ->url(ClientResource::getUrl(
-                auth()->user()?->isClientOwner() ? 'dashboard' : 'view',
-                ['record' => $this->record]
-            ))
+            ->url($this->getPanelBackUrl())
             ->color('gray');
+    }
+
+    public function getPanelBackUrl(): string
+    {
+        return ClientResource::getUrl(
+            auth()->user()?->isClientOwner() ? 'dashboard' : 'view',
+            ['record' => $this->record]
+        );
     }
 
     protected function getSaveFormAction(): Action

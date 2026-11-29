@@ -10,6 +10,16 @@ class EditSector extends EditRecord
 {
     protected static string $resource = SectorResource::class;
 
+    public function getBreadcrumbs(): array
+    {
+        return [];
+    }
+
+    public function getPanelBackUrl(): string
+    {
+        return SectorResource::getUrl('index');
+    }
+
     public function getMaxContentWidth(): \Filament\Support\Enums\MaxWidth|string|null
     {
         return \Filament\Support\Enums\MaxWidth::Full;

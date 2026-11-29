@@ -14,6 +14,16 @@ class EditNfcToken extends EditRecord
         return __('panel.nfc_tokens.edit_title');
     }
 
+    public function getBreadcrumbs(): array
+    {
+        return [];
+    }
+
+    public function getPanelBackUrl(): string
+    {
+        return NfcTokenResource::getUrl('index');
+    }
+
     public function getMaxContentWidth(): \Filament\Support\Enums\MaxWidth|string|null
     {
         return \Filament\Support\Enums\MaxWidth::Full;

@@ -135,7 +135,7 @@ return [
         'model_label' => 'Sector',
         'plural_model_label' => 'Sectores',
         'name' => 'Nombre del sector',
-        'placeholder' => 'Ej: Farmacia, Herbolario...',
+        'placeholder' => 'Ej: Farmacias, Gimnasio...',
         'empty_heading' => 'No hay sectores',
         'empty_description' => 'Añade sectores para que aparezcan en el formulario de alta de clientes.',
         'cannot_delete_title' => 'No se puede eliminar',
