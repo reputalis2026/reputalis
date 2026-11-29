@@ -386,7 +386,7 @@ Se vuelve atrás con «Volver a clientes». El cliente, en su propia sesión, si
 
 ### E1. Tres cuentas demo. OK
 
-Las tres están en el distribuidor `distri1`. La reputación interna es de ejemplo. La externa es la de Google y entra en el mismo monitoreo que Casa Balbino.
+Las tres están en el distribuidor `distri1`. La reputación interna queda vacía hasta que haya encuestas reales. La externa es la de Google y entra en el mismo monitoreo que Casa Balbino.
 
 Farmacia Cañadas (`CLIEN000020`) ya existía. Se completó y se pasó de `distriJordi` a `distri1`. El acceso sigue siendo `cañadas`. Clínica Dra. Sandra Hermida es `CLIEN000022`, acceso `hermida`. Apollo Fitness Center es `CLIEN000023`, acceso `apollo`.
 

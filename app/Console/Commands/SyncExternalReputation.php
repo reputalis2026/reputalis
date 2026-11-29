@@ -18,6 +18,7 @@ class SyncExternalReputation extends Command
     public function handle(ExternalReputationSyncService $sync): int
     {
         $query = Client::query()
+            ->where('is_active', true)
             ->whereNotNull('google_place_id')
             ->where('google_place_id', '!=', '')
             ->orderBy('code');

@@ -40,6 +40,34 @@ class ExternalReputationSyncService
     }
 
     /**
+     * Al activar, pide la ficha cuando la respuesta ya se ha enviado.
+     * Los pases siguientes del cron vuelven a incluirlo mientras siga activo.
+     */
+    public function syncAfterActivation(Client $client): void
+    {
+        if (! $client->is_active || blank($client->google_place_id)) {
+            return;
+        }
+
+        $clientId = $client->id;
+        app()->terminating(function () use ($clientId): void {
+            $fresh = Client::query()->find($clientId);
+            if (! $fresh || ! $fresh->is_active || blank($fresh->google_place_id)) {
+                return;
+            }
+
+            try {
+                $this->syncClient($fresh);
+            } catch (Throwable $e) {
+                Log::warning('external_reputation.activation_sync_failed', [
+                    'client_id' => $clientId,
+                    'message' => $e->getMessage(),
+                ]);
+            }
+        });
+    }
+
+    /**
      * Sincroniza un cliente: snapshot + posible alerta 1★/2★.
      *
      * Coste Outscraper:
@@ -50,6 +78,10 @@ class ExternalReputationSyncService
      */
     public function syncClient(Client $client): array
     {
+        if (! $client->is_active) {
+            return ['ok' => false, 'snapshot' => null, 'alert' => null, 'error' => 'Cliente inactivo.'];
+        }
+
         $isBootstrap = trim((string) ($client->external_reputation_search_query ?? '')) === '';
         $query = $this->resolveQuery($client);
         if ($query === null) {

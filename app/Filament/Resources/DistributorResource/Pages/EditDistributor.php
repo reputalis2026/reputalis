@@ -97,6 +97,11 @@ class EditDistributor extends EditRecord
 
     protected function afterSave(): void
     {
+        if ($this->record->wasChanged('is_active') && $this->record->is_active) {
+            app(\App\Support\ExternalReputation\ExternalReputationSyncService::class)
+                ->syncAfterActivation($this->record);
+        }
+
         Notification::make()
             ->success()
             ->title(__('panel.distributors.notifications.updated_title'))

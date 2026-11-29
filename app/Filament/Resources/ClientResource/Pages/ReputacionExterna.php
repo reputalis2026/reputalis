@@ -153,7 +153,9 @@ class ReputacionExterna extends Page
             HeaderAction::make('syncNow')
                 ->label(__('client.external_reputation.sync_now'))
                 ->icon('heroicon-o-arrow-path')
-                ->visible(fn (): bool => $this->canSync() && filled($this->getClientRecord()->google_place_id))
+                ->visible(fn (): bool => $this->canSync()
+                    && $this->getClientRecord()->is_active
+                    && filled($this->getClientRecord()->google_place_id))
                 ->action('syncNow'),
         ];
     }

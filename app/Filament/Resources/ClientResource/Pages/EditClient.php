@@ -216,6 +216,8 @@ class EditClient extends EditRecord
         // Si SuperAdmin acaba de activar un cliente creado por distribuidor, notificar al distribuidor
         if ($this->wasInactiveBeforeSave && $this->record->is_active) {
             PanelMessageService::notifyClientActivated($this->record);
+            app(\App\Support\ExternalReputation\ExternalReputationSyncService::class)
+                ->syncAfterActivation($this->record);
         }
 
         Notification::make()
