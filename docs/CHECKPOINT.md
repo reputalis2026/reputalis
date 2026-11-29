@@ -29,7 +29,7 @@ De menos a más.
 14. [~~C5. Quitar Empleados, Certificados e Informes del dashboard del cliente.~~](#c5) OK
 15. [~~D9. Condiciones de distribución.~~](#d9) OK
 Hecho aparte. [~~Cierre de sesión al ver el panel del cliente.~~](#sesion-panel) OK
-16. [B5. Columnas de la tabla de clientes.](#b5)
+16. [~~B5. Columnas de la tabla de clientes.~~](#b5) OK
 17. [B9. Teléfono y correo dentro de los datos del cliente.](#b9)
 18. [B1. Web pública más sencilla, con Acceder.](#b1)
 19. [C6. Ficha de empleado: solo nombre y apellidos.](#c6)
@@ -50,7 +50,7 @@ Hecho aparte. [~~Cierre de sesión al ver el panel del cliente.~~](#sesion-panel
 34. [B12. El distribuidor contrata la duración y el superadmin la ve al activar.](#b12)
 35. [A7. Códigos postales de la comparativa, por cliente.](#a7)
 36. [A8. Ver la PWA del cliente en un marco de móvil.](#a8)
-37. [E1. Tres cuentas demo y monitoreo de Google desde ya.](#e1)
+37. [~~E1. Tres cuentas demo y monitoreo de Google desde ya.~~](#e1) OK
 38. [E2. Scraping de diciembre y coste de Outscraper.](#e2)
 39. [E3. Subir el Excel en Herramientas, solo el superadmin.](#e3)
 
@@ -156,7 +156,7 @@ Hay que dejarle entrar. Después del login ve una pantalla sencilla con el botó
 
 ### B3. Quitar logos de cliente. OK
 
-Al editar un cliente o un distribuidor ya no se sube el logo. En la lista de clientes sale la inicial, y el panel no muestra el logo del cliente.
+Al editar un cliente o un distribuidor ya no se sube el logo. En la lista de clientes el nombre va solo, sin logo ni inicial, y el panel no muestra el logo del cliente.
 
 <a id="b4"></a>
 
@@ -168,9 +168,9 @@ En esa página se juntan los filtros del dashboard: activos, inactivos y de baja
 
 <a id="b5"></a>
 
-### B5. Columnas de clientes
+### B5. Columnas de clientes. OK
 
-En la tabla se dejan Nombre comercial, Razón social, fecha de inicio, fecha de fin y estado.
+En la tabla quedan Nombre comercial, Razón social, fecha de inicio, fecha de fin y estado. Delante del nombre ya no sale el logo ni la inicial.
 
 <a id="b6"></a>
 
@@ -384,13 +384,13 @@ Se vuelve atrás con «Volver a clientes». El cliente, en su propia sesión, si
 
 <a id="e1"></a>
 
-### E1. Tres cuentas demo
+### E1. Tres cuentas demo. OK
 
-La reputación interna es ficticia. La externa es la real de Google, con el mismo monitoreo que Casa Balbino desde ya.
+Las tres están en el distribuidor `distri1`. La reputación interna es de ejemplo. La externa es la de Google y entra en el mismo monitoreo que Casa Balbino.
 
-En la base ya está Farmacia Cañadas (`CLIEN000020`), con ficha de Google y sin código postal. Su sector ya es Farmacias. No hace falta crearla de cero: hay que dejarla como la demo de farmacias. Apollo Fitness y la clínica de Sandra Hermida no están.
+Farmacia Cañadas (`CLIEN000020`) ya existía. Se completó y se pasó de `distriJordi` a `distri1`. El acceso sigue siendo `cañadas`. Clínica Dra. Sandra Hermida es `CLIEN000022`, acceso `hermida`. Apollo Fitness Center es `CLIEN000023`, acceso `apollo`.
 
-Cada cuenta lleva la pregunta de la encuesta, las respuestas de 1, 2 y 3, los empleados ficticios y los códigos postales de la comparativa (A7).
+Cada una tiene la pregunta, las respuestas, los empleados y el código postal del negocio. Los códigos extra de la comparativa siguen para el punto 35.
 
 **Demo 1. Farmacias.** Farmacia Cañadas. Avenida Sabinar, 1, 04740 Roquetas de Mar, Almería.
 
