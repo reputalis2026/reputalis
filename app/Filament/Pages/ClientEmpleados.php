@@ -52,7 +52,7 @@ class ClientEmpleados extends Page
 
     public static function shouldRegisterNavigation(): bool
     {
-        return \App\Support\ClientPanel::isActive();
+        return false;
     }
 
     public static function canAccess(): bool

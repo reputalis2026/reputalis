@@ -70,6 +70,7 @@ return [
     'sections' => [
         'logo' => 'Logo',
         'billing' => 'Billing details',
+        'client_data' => 'Client details',
         'google_maps' => 'Google Maps',
         'admin' => 'Administrator details',
         'access' => 'Platform access',

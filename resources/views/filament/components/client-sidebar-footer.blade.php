@@ -15,8 +15,11 @@
             \App\Models\User::ROLE_CLIENTE => __('panel.roles.client'),
             default => $user?->email,
         };
+    $staffPreview = $user
+        && ($user->isSuperAdmin() || $user->isDistributor())
+        && \App\Support\ClientPanel::isPreview();
 @endphp
-@if ($user)
+@if ($user && ! $staffPreview)
     <div class="reputalis-client-sidebar-footer">
         <x-filament::dropdown
             placement="top-start"

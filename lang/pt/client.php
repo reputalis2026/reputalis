@@ -70,6 +70,7 @@ return [
     'sections' => [
         'logo' => 'Logótipo',
         'billing' => 'Dados de faturação',
+        'client_data' => 'Dados do cliente',
         'google_maps' => 'Google Maps',
         'admin' => 'Dados do administrador',
         'access' => 'Acesso à plataforma',

@@ -37,6 +37,7 @@ class Client extends Model
         'telefono_cliente',
         'support_phone',
         'support_email',
+        'distribution_conditions',
         'owner_id',
         'created_by',
         'is_active',

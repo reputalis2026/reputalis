@@ -3,7 +3,6 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-use App\Support\ClientImagePaths;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasAvatar;
 use Filament\Models\Contracts\HasName;
@@ -69,17 +68,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
 
     public function getFilamentAvatarUrl(): ?string
     {
-        if (! $this->isClientOwner()) {
-            return null;
-        }
-
-        $logo = $this->ownedClient?->logo;
-
-        if (! filled($logo)) {
-            return null;
-        }
-
-        return ClientImagePaths::publicUrl($logo);
+        return null;
     }
 
     /**

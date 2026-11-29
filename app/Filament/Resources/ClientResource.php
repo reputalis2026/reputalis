@@ -59,43 +59,6 @@ class ClientResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Section::make(__('client.sections.logo'))
-                    ->icon('heroicon-o-photo')
-                    ->description(__('client.descriptions.logo'))
-                    ->schema([
-                        Forms\Components\FileUpload::make('logo')
-                            ->label(__('client.form.logo'))
-                            ->image()
-                            ->disk('public')
-                            ->directory(fn ($livewire) => \App\Support\ClientImagePaths::logoDirectory(
-                                (string) ($livewire->record?->code ?? 'tmp')
-                            ))
-                            ->visibility('public')
-                            ->maxSize(1024)
-                            ->imageResizeMode('cover')
-                            ->imageCropAspectRatio('1:1')
-                            ->imagePreviewHeight('120')
-                            ->fetchFileInformation(false)
-                            ->deleteUploadedFileUsing(static function (): void {})
-                            ->getUploadedFileUsing(static function (Forms\Components\BaseFileUpload $component, string $file): ?array {
-                                $storage = $component->getDisk();
-
-                                if (! $storage->exists($file)) {
-                                    return null;
-                                }
-
-                                return [
-                                    'name' => basename($file),
-                                    'size' => 0,
-                                    'type' => $storage->mimeType($file) ?: 'image/*',
-                                    'url' => request()->getSchemeAndHttpHost().'/storage/'.ltrim($file, '/'),
-                                ];
-                            })
-                            ->visible(fn ($livewire) => $livewire instanceof \App\Filament\Resources\ClientResource\Pages\EditClient),
-                    ])
-                    ->visible(fn ($livewire) => $livewire instanceof \App\Filament\Resources\ClientResource\Pages\EditClient)
-                    ->collapsed(),
-
                 // Bloque 1: Identificador (solo Create, oculto - autogenerado en CreateClient)
                 Forms\Components\Hidden::make('code')
                     ->default('CLIEN000001')
@@ -121,7 +84,7 @@ class ClientResource extends Resource
                         && auth()->user()?->isSuperAdmin()),
 
                 // Bloque 2: Datos de Facturación
-                Forms\Components\Section::make(__('client.sections.billing'))
+                Forms\Components\Section::make(__('client.sections.client_data'))
                     ->icon('heroicon-o-document-text')
                     ->schema([
                         Forms\Components\DatePicker::make('fecha_inicio_alta')
@@ -378,7 +341,7 @@ class ClientResource extends Resource
                             }),
                     ])
                     ->visible(fn () => auth()->user()?->isSuperAdmin()),
-                InfolistSection::make(__('client.sections.billing'))
+                InfolistSection::make(__('client.sections.client_data'))
                     ->icon('heroicon-o-document-text')
                     ->schema([
                         TextEntry::make('code')->label(__('common.fields.code')),
@@ -663,8 +626,7 @@ class ClientResource extends Resource
     }
 
     /**
-     * El ítem "Clientes" no se muestra en el menú para el rol cliente;
-     * ellos ven Dashboard, Empleados, Certificados e Informes.
+     * El ítem "Clientes" no se muestra en el menú para el rol cliente.
      */
     public static function shouldRegisterNavigation(): bool
     {

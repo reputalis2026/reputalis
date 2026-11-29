@@ -25,9 +25,10 @@ De menos a más.
 10. [~~C7. Quitar el botón de empleado duplicado.~~](#c7) OK
 11. [~~D8. Quitar «Soporte en la app» al crear un distribuidor.~~](#d8) OK
 12. [B8. Textos y orden al crear un cliente.](#b8)
-13. [B3. Quitar los logos de cliente.](#b3)
-14. [C5. Quitar Empleados, Certificados e Informes del dashboard del cliente.](#c5)
-15. [D9. Condiciones de distribución.](#d9)
+13. [~~B3. Quitar los logos de cliente.~~](#b3) OK
+14. [~~C5. Quitar Empleados, Certificados e Informes del dashboard del cliente.~~](#c5) OK
+15. [~~D9. Condiciones de distribución.~~](#d9) OK
+Hecho aparte. [~~Cierre de sesión al ver el panel del cliente.~~](#sesion-panel) OK
 16. [B5. Columnas de la tabla de clientes.](#b5)
 17. [B9. Teléfono y correo dentro de los datos del cliente.](#b9)
 18. [B1. Web pública más sencilla, con Acceder.](#b1)
@@ -153,9 +154,9 @@ Hay que dejarle entrar. Después del login ve una pantalla sencilla con el botó
 
 <a id="b3"></a>
 
-### B3. Quitar logos de cliente
+### B3. Quitar logos de cliente. OK
 
-Quitar la subida del logo y que deje de verse en el panel del cliente. El distribuidor no lo necesita.
+Al editar un cliente o un distribuidor ya no se sube el logo. En la lista de clientes sale la inicial, y el panel no muestra el logo del cliente.
 
 <a id="b4"></a>
 
@@ -187,11 +188,9 @@ Arriba de la pantalla hay un botón «Volver». Está en crear cliente y en las 
 
 ### B8. Textos al crear un cliente
 
-Cambiar «Datos de facturación» por «Datos del cliente».
+«Datos de facturación» pasa a «Datos del cliente», también al crear o ver un distribuidor. «Fecha de inicio de alta» pasa a «Fecha de alta».
 
-Cambiar «Fecha de inicio de alta» por «Fecha de alta».
-
-Reordenar los textos de esa pantalla.
+El orden de los campos sigue igual. Falta que se diga cómo reordenarlos.
 
 <a id="b9"></a>
 
@@ -263,9 +262,9 @@ Las cards del dashboard, la ficha, la encuesta y el resto de esa zona pasan a un
 
 <a id="c5"></a>
 
-### C5. Quitar apartados del dashboard del cliente
+### C5. Quitar apartados del dashboard del cliente. OK
 
-Dentro del dashboard del cliente se quitan Empleados, Certificados e Informes.
+Dentro del dashboard del cliente ya no salen Empleados, Certificados ni Informes.
 
 La gestión de empleados del distribuidor, la de C6, C7 y C8, se queda.
 
@@ -369,9 +368,17 @@ Ese contacto se pone después, desde la cuenta del distribuidor o desde la del s
 
 <a id="d9"></a>
 
-### D9. Condiciones de distribución
+### D9. Condiciones de distribución. OK
 
-Al crear un distribuidor se añade un apartado «Condiciones de distribución», con un campo de texto para escribirlas.
+Al crear un distribuidor hay un apartado «Condiciones de distribución», con un campo de texto para escribirlas. El texto se guarda en la base de datos. También se ve y se puede cambiar al editar, y sale en la ficha.
+
+<a id="sesion-panel"></a>
+
+### Cierre de sesión al ver el panel del cliente. OK
+
+Cuando un distribuidor o un superadmin entra en el dashboard del cliente, el menú lateral ya no muestra el cierre de sesión como si fuera el cliente.
+
+Se vuelve atrás con «Volver a clientes». El cliente, en su propia sesión, sigue viendo el cierre de sesión.
 
 ## Quinta tanda. Demos y Outscraper
 

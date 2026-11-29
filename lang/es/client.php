@@ -70,6 +70,7 @@ return [
     'sections' => [
         'logo' => 'Logo',
         'billing' => 'Datos de facturación',
+        'client_data' => 'Datos del cliente',
         'google_maps' => 'Google Maps',
         'admin' => 'Datos del administrador',
         'access' => 'Acceso a plataforma',
@@ -112,7 +113,7 @@ return [
         'sector' => 'Sector',
         'show_password' => 'Cambiar contraseña',
         'social_name' => 'Razón social',
-        'start_date' => 'Fecha de inicio de alta',
+        'start_date' => 'Fecha de alta',
         'street' => 'Calle',
     ],
     'countries' => [

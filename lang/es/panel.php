@@ -105,6 +105,8 @@ return [
         'delete' => 'Eliminar distribuidor',
         'delete_confirm' => '¿Estás seguro de que deseas eliminar este distribuidor? Esta acción no se puede deshacer.',
         'active_tooltip' => 'Desactiva primero',
+        'conditions_section' => 'Condiciones de distribución',
+        'conditions_label' => 'Condiciones',
         'support_section' => 'Soporte en la app',
         'support_help' => 'Teléfono y correo que ven sus farmacias en la pantalla Soporte.',
         'support_phone' => 'Teléfono de soporte',

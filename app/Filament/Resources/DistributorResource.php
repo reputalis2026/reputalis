@@ -48,48 +48,11 @@ class DistributorResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Section::make(__('client.sections.logo'))
-                    ->icon('heroicon-o-photo')
-                    ->description(__('panel.distributors.logo_description'))
-                    ->schema([
-                        Forms\Components\FileUpload::make('logo')
-                            ->label(__('panel.distributors.logo_label'))
-                            ->image()
-                            ->disk('public')
-                            ->directory(fn ($livewire) => \App\Support\ClientImagePaths::logoDirectory(
-                                (string) ($livewire->record?->code ?? 'tmp')
-                            ))
-                            ->visibility('public')
-                            ->maxSize(1024)
-                            ->imageResizeMode('cover')
-                            ->imageCropAspectRatio('1:1')
-                            ->imagePreviewHeight('120')
-                            ->fetchFileInformation(false)
-                            ->deleteUploadedFileUsing(static function (): void {})
-                            ->getUploadedFileUsing(static function (Forms\Components\BaseFileUpload $component, string $file): ?array {
-                                $storage = $component->getDisk();
-
-                                if (! $storage->exists($file)) {
-                                    return null;
-                                }
-
-                                return [
-                                    'name' => basename($file),
-                                    'size' => 0,
-                                    'type' => $storage->mimeType($file) ?: 'image/*',
-                                    'url' => request()->getSchemeAndHttpHost().'/storage/'.ltrim($file, '/'),
-                                ];
-                            })
-                            ->visible(fn ($livewire) => $livewire instanceof Pages\EditDistributor),
-                    ])
-                    ->visible(fn ($livewire) => $livewire instanceof Pages\EditDistributor)
-                    ->collapsed(),
-
                 Forms\Components\Hidden::make('code')
                     ->default('CLIEN000001')
                     ->dehydrated(true),
 
-                Forms\Components\Section::make(__('client.sections.billing'))
+                Forms\Components\Section::make(__('client.sections.client_data'))
                     ->icon('heroicon-o-document-text')
                     ->schema([
                         Forms\Components\DatePicker::make('fecha_inicio_alta')
@@ -241,6 +204,18 @@ class DistributorResource extends Resource
                         $livewire instanceof Pages\CreateDistributor ||
                         $livewire instanceof Pages\EditDistributor
                     ),
+                Forms\Components\Section::make(__('panel.distributors.conditions_section'))
+                    ->icon('heroicon-o-document-text')
+                    ->schema([
+                        Forms\Components\Textarea::make('distribution_conditions')
+                            ->label(__('panel.distributors.conditions_label'))
+                            ->rows(6)
+                            ->columnSpanFull(),
+                    ])
+                    ->visible(fn ($livewire) =>
+                        $livewire instanceof Pages\CreateDistributor ||
+                        $livewire instanceof Pages\EditDistributor
+                    ),
                 Forms\Components\Section::make(__('panel.distributors.support_section'))
                     ->icon('heroicon-o-phone')
                     ->description(__('panel.distributors.support_help'))
@@ -280,7 +255,7 @@ class DistributorResource extends Resource
     {
         return $infolist
             ->schema([
-                InfolistSection::make(__('client.sections.billing'))
+                InfolistSection::make(__('client.sections.client_data'))
                     ->icon('heroicon-o-document-text')
                     ->schema([
                         TextEntry::make('code')->label(__('common.fields.code')),
@@ -315,6 +290,14 @@ class DistributorResource extends Resource
                         TextEntry::make('owner.id')->label(__('client.form.password'))->formatStateUsing(fn () => '••••••')->placeholder(__('common.placeholders.empty')),
                     ])
                     ->columns(2),
+                InfolistSection::make(__('panel.distributors.conditions_section'))
+                    ->icon('heroicon-o-document-text')
+                    ->schema([
+                        TextEntry::make('distribution_conditions')
+                            ->label(__('panel.distributors.conditions_label'))
+                            ->placeholder(__('common.placeholders.empty'))
+                            ->columnSpanFull(),
+                    ]),
                 InfolistSection::make(__('client.sections.status'))
                     ->schema([
                         TextEntry::make('is_active')->label(__('common.fields.active'))->badge()->formatStateUsing(fn ($state) => $state ? __('common.status.yes') : __('common.status.no'))->color(fn ($state) => $state ? 'success' : 'gray'),

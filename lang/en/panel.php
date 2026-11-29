@@ -105,6 +105,8 @@ return [
         'delete' => 'Delete distributor',
         'delete_confirm' => 'Are you sure you want to delete this distributor? This action cannot be undone.',
         'active_tooltip' => 'Deactivate it first',
+        'conditions_section' => 'Distribution conditions',
+        'conditions_label' => 'Conditions',
         'support_section' => 'App support',
         'support_help' => 'Phone and email their pharmacies see on the Support screen.',
         'support_phone' => 'Support phone',
