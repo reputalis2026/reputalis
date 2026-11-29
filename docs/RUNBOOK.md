@@ -91,7 +91,7 @@ sudo -u www-data php artisan external-reputation:sync
 
 Driver: sin `OUTSCRAPER_API_KEY` usa **fake** (datos inventados). Con clave: `OUTSCRAPER_API_KEY=...` en `.env` (no commitear).
 
-Horarios programados (Europe/Madrid): **10:00**, **17:00**, **23:55** vía Laravel Scheduler. Comprobar:
+Horarios programados (Europe/Madrid): **12:00**, **18:00**, **23:55** vía Laravel Scheduler. Comprobar:
 
 ```bash
 sudo -u www-data php artisan schedule:list

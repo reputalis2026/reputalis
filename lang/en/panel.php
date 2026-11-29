@@ -69,12 +69,12 @@ return [
         ],
     ],
     'notifications' => [
-        'navigation_label' => 'Notifications',
-        'title' => 'Notification inbox',
+        'navigation_label' => 'Pending activation',
+        'title' => 'Pending activation',
         'sender' => 'Sender',
         'read' => 'Read',
         'message' => 'Message',
-        'empty_heading' => 'No notifications',
+        'empty_heading' => 'No pending activations',
         'empty_description' => 'When a distributor creates a client pending activation, it will appear here.',
         'types' => [
             'client_pending_activation' => 'Client pending activation',
@@ -82,8 +82,8 @@ return [
         ],
     ],
     'messages' => [
-        'navigation_label' => 'Messages',
-        'title' => 'Message inbox',
+        'navigation_label' => 'Message with the administrator',
+        'title' => 'Message with the administrator',
         'empty_heading' => 'No messages',
         'empty_description' => 'You will see messages here when you create a client pending activation or when the superadmin activates one.',
     ],

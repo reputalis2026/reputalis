@@ -10,6 +10,7 @@ use App\Models\ClientImprovementOption;
 use App\Models\CsatSurvey;
 use App\Models\Employee;
 use App\Models\ImprovementReason;
+use App\Support\Pulse\PulsePush;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 
@@ -111,6 +112,8 @@ class SurveyController extends Controller
             'locale_used' => $request->input('locale_used'),
             'device_hash' => $deviceHash,
         ]);
+
+        app(PulsePush::class)->queueAfterSurvey($client, $survey);
 
         Log::info('Survey created', [
             'survey_id' => $survey->id,

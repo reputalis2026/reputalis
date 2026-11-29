@@ -69,12 +69,12 @@ return [
         ],
     ],
     'notifications' => [
-        'navigation_label' => 'Notificações',
-        'title' => 'Caixa de notificações',
+        'navigation_label' => 'Pendentes de ativação',
+        'title' => 'Pendentes de ativação',
         'sender' => 'Remetente',
         'read' => 'Lido',
         'message' => 'Mensagem',
-        'empty_heading' => 'Não há notificações',
+        'empty_heading' => 'Não há pendentes de ativação',
         'empty_description' => 'Quando um distribuidor criar um cliente pendente de ativação, aparecerá aqui.',
         'types' => [
             'client_pending_activation' => 'Cliente pendente de ativação',
@@ -82,8 +82,8 @@ return [
         ],
     ],
     'messages' => [
-        'navigation_label' => 'Mensagens',
-        'title' => 'Caixa de mensagens',
+        'navigation_label' => 'Mensagem com o administrador',
+        'title' => 'Mensagem com o administrador',
         'empty_heading' => 'Não há mensagens',
         'empty_description' => 'Aqui verá quando criar um cliente pendente de ativação ou quando o superadmin ativar um.',
     ],

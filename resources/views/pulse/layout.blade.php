@@ -119,6 +119,9 @@
         if (link) window.location.href = link.href;
     });
     </script>
+    @if(($pulseBoot ?? 'app') !== 'login')
+        @include('pulse.partials.push')
+    @endif
     @stack('scripts')
 </body>
 </html>

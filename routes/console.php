@@ -14,15 +14,15 @@ Artisan::command('inspire', function () {
 */
 Schedule::command('external-reputation:sync')
     ->timezone('Europe/Madrid')
-    ->dailyAt('10:00')
+    ->dailyAt('12:00')
     ->withoutOverlapping(30)
-    ->name('external-reputation-sync-1000');
+    ->name('external-reputation-sync-1200');
 
 Schedule::command('external-reputation:sync')
     ->timezone('Europe/Madrid')
-    ->dailyAt('17:00')
+    ->dailyAt('18:00')
     ->withoutOverlapping(30)
-    ->name('external-reputation-sync-1700');
+    ->name('external-reputation-sync-1800');
 
 Schedule::command('external-reputation:sync')
     ->timezone('Europe/Madrid')

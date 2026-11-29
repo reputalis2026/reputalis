@@ -39,7 +39,7 @@
 
 ## Laravel Scheduler (reputación externa y tareas programadas)
 
-- **Comando de sync:** `php artisan external-reputation:sync` (horas Madrid 10:00 / 17:00 / 23:55 en `routes/console.php`).
+- **Comando de sync:** `php artisan external-reputation:sync` (horas Madrid 12:00 / 18:00 / 23:55 en `routes/console.php`).
 - **Requisito:** cron del sistema que ejecute `schedule:run` cada minuto, p. ej. `/etc/cron.d/reputalis-scheduler`:
   ```
   * * * * * www-data cd /var/www/reputalis && php artisan schedule:run >> /dev/null 2>&1

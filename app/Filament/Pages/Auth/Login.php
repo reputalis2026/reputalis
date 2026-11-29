@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages\Auth;
 
+use App\Filament\Resources\ClientResource;
+use App\Models\Client;
 use App\Models\User;
 use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
 use Filament\Facades\Filament;
@@ -14,6 +16,24 @@ use Illuminate\Support\Facades\Hash;
 
 class Login extends BaseLogin
 {
+    public function mount(): void
+    {
+        if (Filament::auth()->check()) {
+            $user = Filament::auth()->user();
+
+            if ($user instanceof FilamentUser && $user->canAccessPanel(Filament::getCurrentPanel())) {
+                static::forgetForbiddenIntendedUrl($user);
+                redirect()->intended(Filament::getUrl());
+
+                return;
+            }
+
+            session()->forget('url.intended');
+        }
+
+        $this->form->fill();
+    }
+
     protected function getEmailFormComponent(): Component
     {
         return TextInput::make('email')
@@ -68,7 +88,35 @@ class Login extends BaseLogin
         }
 
         session()->regenerate();
+        static::forgetForbiddenIntendedUrl($user);
 
         return app(LoginResponse::class);
+    }
+
+    /**
+     * Si el navegador guardó la ficha de un cliente que esta cuenta no puede abrir,
+     * el login no debe devolver ahí: esa pantalla responde 403.
+     */
+    public static function forgetForbiddenIntendedUrl(?User $user): void
+    {
+        $intended = session('url.intended');
+
+        if (! is_string($intended) || ! $user) {
+            return;
+        }
+
+        $path = parse_url($intended, PHP_URL_PATH) ?? '';
+
+        if (! preg_match('#/admin/clients/([0-9a-f-]{36})#i', $path, $matches)) {
+            return;
+        }
+
+        $client = Client::query()->find($matches[1]);
+
+        if ($client && ClientResource::canView($client)) {
+            return;
+        }
+
+        session()->forget('url.intended');
     }
 }

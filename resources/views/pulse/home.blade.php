@@ -100,7 +100,7 @@
 
         <a class="card home-card home-sector" href="{{ $links['sector'] }}">
             <h2>Comparativa sector <span class="chev">›</span></h2>
-            <p class="sub">Competidores de tu código postal</p>
+            <p class="sub">Competidores cercanos</p>
             <div class="sector-home">
                 <div class="sector-kpi">
                     <span>Tu posición</span>

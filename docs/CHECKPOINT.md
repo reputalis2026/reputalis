@@ -1,0 +1,438 @@
+# Checkpoint de trabajo
+
+Fecha: 22 de noviembre de 2026.  
+Estado: anotado. No está hecho. No empezar nada hasta que se diga cuál.
+
+Los matices se hablan al abordar cada tarea. Aquí solo queda apuntado y ordenado por dificultad.
+
+## Orden por dificultad
+
+De menos a más.
+
+1. [~~A1. Horas del cron.~~](#a1) OK
+2. [~~A3. «Código postal» por «competidores cercanos» en la PWA.~~](#a3) OK
+3. [~~A4. «Asesoramiento y soporte» por «Análisis de resultado».~~](#a4) OK
+4. [~~C1. Renombrar las dos bandejas.~~](#c1) OK
+5. [~~D2. Quitar Encuestas CSAT del menú lateral.~~](#d2) OK
+6. [D5. Sectores iniciales.](#d5)
+7. [A2. Filtro Ayer en reputación externa.](#a2)
+8. [B6. Quitar restos de breadcrumb.](#b6)
+9. [B7. Botón de volver arriba.](#b7)
+10. [C7. Quitar el botón de empleado duplicado.](#c7)
+11. [D8. Quitar «Soporte en la app» al crear un distribuidor.](#d8)
+12. [B8. Textos y orden al crear un cliente.](#b8)
+13. [B3. Quitar los logos de cliente.](#b3)
+14. [C5. Quitar Empleados, Certificados e Informes del dashboard del cliente.](#c5)
+15. [D9. Condiciones de distribución.](#d9)
+16. [B5. Columnas de la tabla de clientes.](#b5)
+17. [B9. Teléfono y correo dentro de los datos del cliente.](#b9)
+18. [B1. Web pública más sencilla, con Acceder.](#b1)
+19. [C6. Ficha de empleado: solo nombre y apellidos.](#c6)
+20. [B11. Duraciones de 6, 12, 18, 24 y 36 meses, y otra fecha.](#b11)
+21. [D1. Llamadas: tabla corta y punto en el menú.](#d1)
+22. [A5](#a5), [A6](#a6) y [D3](#d3). Contacto de soporte en la app: WhatsApp y nombre.
+23. [C3. Mensajes del distribuidor: fecha, tipo, cliente y visto.](#c3)
+24. [B10. Personas de contacto, y quitar los datos del administrador.](#b10)
+25. [D4. Imágenes de herramientas: una imagen con nombre y descarga.](#d4)
+26. [B4](#b4) y [D6](#d6). Entrar en Clientes, igual para distribuidor y superadmin.
+27. [D7. Distribuidores, igual que Clientes.](#d7)
+28. [C8. Empleados en tabla, con activos e inactivos.](#c8)
+29. [A10. Textos de la encuesta, cuando se señalen.](#a10)
+30. [A9. Tope de encuestas por dispositivo.](#a9)
+31. [C4. Gama azul o gris en las cards del cliente.](#c4)
+32. [B2. El cliente entra y descarga la PWA.](#b2)
+33. [C2. Pendientes de activación: ir a activar y quitar la línea al activar.](#c2)
+34. [B12. El distribuidor contrata la duración y el superadmin la ve al activar.](#b12)
+35. [A7. Códigos postales de la comparativa, por cliente.](#a7)
+36. [A8. Ver la PWA del cliente en un marco de móvil.](#a8)
+37. [E1. Tres cuentas demo y monitoreo de Google desde ya.](#e1)
+38. [E2. Scraping de diciembre y coste de Outscraper.](#e2)
+39. [E3. Subir el Excel en Herramientas, solo el superadmin.](#e3)
+
+## Primera tanda
+
+<a id="a1"></a>
+
+### A1. Horas del cron. OK
+
+La reputación de Google se pide a las 12:00, las 18:00 y las 23:55, hora de Madrid.
+
+<a id="a2"></a>
+
+### A2. Filtros de reputación externa en la PWA
+
+Hoy la pantalla tiene Acumulado, Hoy, 7 días y 30 días.
+
+Añadir Ayer. El orden queda: Acumulado, Hoy, Ayer, 7 días, 30 días.
+
+<a id="a3"></a>
+
+### A3. Textos de código postal en la PWA. OK
+
+En la PWA, Inicio, Comparativa sector y la lista dicen «Competidores cercanos». El panel no se ha tocado.
+
+<a id="a4"></a>
+
+### A4. Textos de Soporte en la PWA. OK
+
+En Soporte, la lista dice «Análisis de resultado». El WhatsApp de esta pantalla va con A5.
+
+<a id="a5"></a>
+
+### A5. WhatsApp en el panel
+
+Donde el distribuidor y el superadmin guardan el teléfono y el correo de soporte, añadir el número de WhatsApp.
+
+Ese número se enseña en Soporte de la PWA, debajo del teléfono y del correo.
+
+<a id="a6"></a>
+
+### A6. Nombre en el contacto de la PWA
+
+En Soporte, el bloque de contacto pasa a «Contacto: » y el nombre del distribuidor.
+
+Hoy el teléfono y el correo salen solo si quien creó la farmacia es un distribuidor.
+
+<a id="a7"></a>
+
+### A7. Códigos postales de la comparativa, por cliente
+
+En el dashboard del cliente, en la comparativa de sector, el distribuidor y el superadmin pueden cargar varios códigos postales.
+
+Se ve «Cod Postal 1» con un campo. Un botón añade «Cod Postal 2» y los que hagan falta. Otro botón guarda. La lista es de ese cliente.
+
+Hasta que no haya un listado real, los números de la PWA siguen siendo de demostración. Este punto guarda los códigos.
+
+<a id="a8"></a>
+
+### A8. Ver la PWA dentro del panel
+
+En el dashboard del cliente, un apartado nuevo abre en el centro un marco con forma de móvil y enseña la PWA tal como la ve ese cliente.
+
+La dirección normal de la PWA pide el usuario de la farmacia. Hace falta una vista de previsualización para el distribuidor y el superadmin.
+
+<a id="a9"></a>
+
+### A9. Tope de encuestas por dispositivo
+
+Hoy un mismo dispositivo puede enviar 10 encuestas de esa farmacia en 24 horas. El número está fijo en el código.
+
+En la encuesta del cliente, el distribuidor elige de 1 a 5.
+
+El superadmin tiene, además, una opción para todos los clientes: encuestas indefinidas. Sirve para las cuentas demo.
+
+<a id="a10"></a>
+
+### A10. Textos de la encuesta
+
+Quitar algunos textos informativos y un título pequeño de la pantalla de la encuesta.
+
+Falta señalar cuáles.
+
+## Segunda tanda
+
+<a id="b1"></a>
+
+### B1. Web pública
+
+`reputalis.org` queda más sencilla, parecida a la entrada de la PWA y sin nombre de cliente: logo de Reputalis, un texto informativo como el de la PWA y un botón Acceder.
+
+Hoy esa página tiene el logo y el botón Descargar.
+
+<a id="b2"></a>
+
+### B2. El cliente entra y descarga
+
+Acceder abre el login. El rol cliente hoy no entra en el panel: el panel solo deja pasar a superadmin y a distribuidor activo. El cliente entra por la PWA.
+
+Hay que dejarle entrar. Después del login ve una pantalla sencilla con el botón de descargar Reputalis, el mismo flujo de instalación que hoy está en la página principal.
+
+<a id="b3"></a>
+
+### B3. Quitar logos de cliente
+
+Quitar la subida del logo y que deje de verse en el panel del cliente. El distribuidor no lo necesita.
+
+<a id="b4"></a>
+
+### B4. Entrar en Clientes
+
+Al entrar un distribuidor o un superadmin, la primera pantalla deja de ser el dashboard y pasa a ser Clientes.
+
+En esa página se juntan los filtros del dashboard: activos, inactivos y de baja próxima.
+
+<a id="b5"></a>
+
+### B5. Columnas de clientes
+
+En la tabla se dejan Nombre comercial, Razón social, fecha de inicio, fecha de fin y estado.
+
+<a id="b6"></a>
+
+### B6. Restos de breadcrumb
+
+En alguna pantalla se ha quedado el rastro del tipo «Clientes > Crear» o al borrar. Quitarlo donde siga saliendo.
+
+<a id="b7"></a>
+
+### B7. Volver arriba
+
+Botón para volver arriba en Crear cliente y en las páginas que no lo tengan.
+
+<a id="b8"></a>
+
+### B8. Textos al crear un cliente
+
+Cambiar «Datos de facturación» por «Datos del cliente».
+
+Cambiar «Fecha de inicio de alta» por «Fecha de alta».
+
+Reordenar los textos de esa pantalla.
+
+<a id="b9"></a>
+
+### B9. Teléfono y correo del cliente
+
+Meter teléfono y correo electrónico en los datos del cliente.
+
+<a id="b10"></a>
+
+### B10. Personas de contacto
+
+Quitar «Datos del administrador».
+
+Poner una card de personas de contacto: nombre, teléfono y correo. Un botón añade otra persona.
+
+<a id="b11"></a>
+
+### B11. Duración de la activación
+
+Las opciones pasan a 6, 12, 18, 24 y 36 meses, y otra fecha.
+
+Hoy son 12, 24, 36 y otra fecha. El interruptor de activo solo lo mueve el superadmin.
+
+La duración la elige el distribuidor, o el superadmin si es él quien crea el cliente. Quien habla con el cliente es el distribuidor.
+
+<a id="b12"></a>
+
+### B12. Activar con la duración contratada
+
+Al activar, el superadmin ve antes lo que el distribuidor ha contratado de duración.
+
+El distribuidor manda esa duración. La fecha de expiración le vuelve al distribuidor para ese cliente cuando el superadmin lo active.
+
+## Tercera tanda
+
+<a id="c1"></a>
+
+### C1. Nombres de las bandejas. OK
+
+La del distribuidor se llama «Mensaje con el administrador».
+
+La del administrador se llama «Pendientes de activación».
+
+<a id="c2"></a>
+
+### C2. Pendientes de activación
+
+El administrador ve fecha, cliente y distribuidor.
+
+Desde la línea se va a la pantalla donde se activa ese cliente.
+
+Cuando el cliente queda activado, desaparece de Pendientes de activación.
+
+Hoy el aviso se crea al dar de alta un cliente y sigue en la bandeja aunque ya esté activado. La marca de leído ya existe.
+
+<a id="c3"></a>
+
+### C3. Mensajes del distribuidor
+
+Cada mensaje muestra fecha, tipo y cliente.
+
+Se distingue si el mensaje está visto o no. La fecha de lectura ya se guarda.
+
+<a id="c4"></a>
+
+### C4. Colores dentro del cliente
+
+Las cards del dashboard, la ficha, la encuesta y el resto de esa zona pasan a una gama de azules o grises, en tonos distintos.
+
+<a id="c5"></a>
+
+### C5. Quitar apartados del dashboard del cliente
+
+Dentro del dashboard del cliente se quitan Empleados, Certificados e Informes.
+
+La gestión de empleados del distribuidor, la de C6, C7 y C8, se queda.
+
+<a id="c6"></a>
+
+### C6. Ficha de empleado
+
+En nuevo empleado y en modificar empleado solo queda un campo: nombre y apellidos, juntos.
+
+Se quita el botón de activo y todo lo demás hasta el logo, foto incluida.
+
+<a id="c7"></a>
+
+### C7. Botón duplicado de empleado
+
+Al entrar en empleados de un cliente nuevo salen dos veces el mismo botón. Se deja uno.
+
+<a id="c8"></a>
+
+### C8. Lista de empleados
+
+Se quita el texto «Empleados (número)».
+
+Se muestran Activos (número) e Inactivos (número).
+
+Las cards pasan a una tabla: nombre del empleado, editar y copiar enlace.
+
+## Cuarta tanda
+
+<a id="d1"></a>
+
+### D1. Llamadas del cliente
+
+Se borran los textos informativos.
+
+La tabla se queda con cliente, próxima llamada y última llamada. Al pulsar la línea se entra en las llamadas de ese cliente.
+
+En el menú de la izquierda, si hay llamadas que realizar, se pone un punto. El color, verde o rojo, se decide al hacerla.
+
+Hoy la tabla ya tiene cliente, última llamada, próxima llamada y un estado de retraso, más un botón Ver.
+
+<a id="d2"></a>
+
+### D2. Encuestas CSAT del menú. OK
+
+«Encuestas CSAT» ya no sale en el menú lateral del distribuidor ni del superadmin.
+
+La lista sigue en el sistema. La encuesta que rellena el cliente y la de la PWA se quedan.
+
+<a id="d3"></a>
+
+### D3. Contacto de soporte en la app
+
+El apartado pasa a llamarse «Contacto de soporte en app».
+
+Lo tiene el distribuidor y también el superadmin, por si crea un cliente.
+
+Dentro se quitan el texto informativo y el mini título.
+
+Se añade WhatsApp, que es A5, y un campo con el nombre del distribuidor. Ese nombre es el de «Contacto: » en la PWA, que es A6.
+
+<a id="d4"></a>
+
+### D4. Imágenes en herramientas
+
+En Herramientas adicionales, la parte de imágenes queda en subir una imagen con un nombre.
+
+Se quita el resto. La imagen se guarda con ese nombre y se descarga con un botón. La descarga ya está a medias.
+
+Hoy esa pantalla enseña logos y fotos de empleados por cliente.
+
+<a id="d5"></a>
+
+### D5. Sectores iniciales
+
+Los primeros sectores son Farmacias, clínica medicina estética, clínicas dentales y gimnasio.
+
+Hoy el alta deja Farmacia, Herbolario, Parafarmacia, Centro de salud y Otro.
+
+<a id="d6"></a>
+
+### D6. Primera pantalla del superadmin
+
+La primera pantalla de Clientes del superadmin queda igual que la del distribuidor, la de B4.
+
+Sin dashboard al entrar, y con los mismos filtros y columnas.
+
+<a id="d7"></a>
+
+### D7. Lista de distribuidores
+
+El apartado Distribuidores se deja como va a quedar el de Clientes.
+
+<a id="d8"></a>
+
+### D8. Soporte al crear un distribuidor
+
+Al crear un distribuidor se quita «Soporte en la app».
+
+Ese contacto lo pone luego él desde su cuenta, o el superadmin desde la suya, como en D3.
+
+<a id="d9"></a>
+
+### D9. Condiciones de distribución
+
+Al crear un distribuidor se añade un apartado «Condiciones de distribución», con un campo de texto para escribirlas.
+
+## Quinta tanda. Demos y Outscraper
+
+<a id="e1"></a>
+
+### E1. Tres cuentas demo
+
+La reputación interna es ficticia. La externa es la real de Google, con el mismo monitoreo que Casa Balbino desde ya.
+
+En la base ya está Farmacia Cañadas (`CLIEN000020`), con ficha de Google, sin código postal y con el sector Carnicería. No hace falta crearla de cero: hay que dejarla como la demo de farmacias. Apollo Fitness y la clínica de Sandra Hermida no están.
+
+Cada cuenta lleva la pregunta de la encuesta, las respuestas de 1, 2 y 3, los empleados ficticios y los códigos postales de la comparativa (A7).
+
+**Demo 1. Farmacias.** Farmacia Cañadas. Avenida Sabinar, 1, 04740 Roquetas de Mar, Almería.
+
+Pregunta: «¿Cómo te hemos atendido hoy?»
+
+Respuestas: Simpatía del personal. Claridad de la información. Disponibilidad de productos. Tiempo de espera.
+
+Códigos: 04741 y 04743.
+
+Empleados: Almudena Lozano, Carmen Rosado, Daniel Prieto, Félix Montañés, Julieta Domínguez, Lola Sánchez, Ramón Montes.
+
+**Demo 2. Clínicas medicina estética.** Clínica Dra. Sandra Hermida. Calle del General Díaz Porlier, 9, Salamanca, 28001 Madrid.
+
+Pregunta: «¿Cómo ha sido tu experiencia hoy?»
+
+Respuestas: Trato del profesional. Claridad de la información. Comodidad durante el tratamiento. Tiempo de espera.
+
+Códigos, tal como los pasó el cliente: 28001, 28006, 21007, 28009, 28028, 28046.
+
+Empleados: Clemente Morán, Jorge Gálvez, Valentín Villegas, Alexia Barrera, Dora Ruíz, María Noriega.
+
+**Demo 3. Gimnasios.** Apollo Fitness Center. C.C. La Colonia, local 27 s/n, 29670 San Pedro Alcántara, Málaga.
+
+Pregunta: «¿Cómo ha sido tu experiencia hoy?»
+
+Respuestas: Trato del personal. Apoyo del personal durante el entrenamiento. Limpieza y mantenimiento. Disponibilidad de máquinas y material.
+
+Códigos: 29670, 29601, 29602, 29600, 29603, 29604, 29660.
+
+Empleados: Entreno solo, Kaito Nakamura, Oliver Romero, Ricardo Peláez, Sophia Brown, Valeria López.
+
+<a id="e2"></a>
+
+### E2. Scraping de diciembre
+
+Primera semana de diciembre: scraping de farmacias de toda España. Quedarse con nombre, dirección, código postal, número de reseñas de Google y nota. Sirve para validar el sistema y las comparativas.
+
+En diciembre, también: gimnasios de la provincia de Málaga, para la demo de gimnasios.
+
+En diciembre, también: clínicas de medicina estética de la ciudad de Madrid, para la demo de clínicas.
+
+Antes, valorar el coste e ingresar saldo en la cuenta del proveedor.
+
+Una búsqueda de «farmacia, España» no trae el país entero. El archivo sale de buscar por códigos postales, sin duplicados, en Excel elegido antes de lanzar la tarea.
+
+La comparativa usa el sector de la cuenta y los códigos de E1. El número de reseñas es el de Google, no las encuestas internas.
+
+<a id="e3"></a>
+
+### E3. Subir el Excel
+
+En Herramientas adicionales, solo el superadmin, un apartado para subir el Excel.
+
+Al subirlo elige el sector: Farmacias, gimnasio o clínicas de medicina estética. El archivo entra en la tabla de ese sector y sustituye el listado de ese mes. El anterior se guarda para la evolución.
+
+El distribuidor no sube nada. La comparativa del panel, dentro del cliente, y la de la PWA leen esa misma tabla con los códigos postales de ese cliente.

@@ -7,7 +7,7 @@
 @section('content')
     <main class="screen stack sector">
         <p class="sub">
-            Competidores de tu código postal
+            Competidores cercanos
             @if($sector['postal_code'] !== '')
                 · {{ $sector['postal_code'] }}
             @endif
@@ -16,12 +16,12 @@
         <div class="sector-kpis">
             <div class="sector-kpi">
                 <span>Tu posición</span>
-                <strong><b>{{ $fmt::ordinal($sector['position']) }}</b> / {{ $sector['analyzed'] }}</strong>
+                <strong><b>{{ $fmt::ordinal($sector['position']) }}</b><span class="of"> / {{ $sector['analyzed'] }}</span></strong>
             </div>
-            <div class="sector-kpi">
+            <div class="sector-kpi is-analyzed">
                 <span>Competidores analizados</span>
                 <strong>{{ $fmt::integer($sector['analyzed']) }}</strong>
-                <em>{{ $sector['ahead'] }} por delante · {{ $sector['behind'] }} por detrás</em>
+                <em>{{ $sector['ahead'] }} por delante · {{ $sector['behind'] }} por<br>detrás</em>
             </div>
         </div>
 
@@ -36,13 +36,14 @@
                 <span>{{ $sector['analyzed'] }} farmacias</span>
             </header>
             <div class="hist" role="img" aria-label="Farmacias por nota Google">
+                <div class="hist-labels">
+                    <span class="hist-avg-label" style="--x: {{ $sector['average_left'] }}%">Media {{ $fmt::decimal($sector['average'], 2) }}</span>
+                    <span class="hist-you" style="--x: {{ $sector['you_left'] }}%">Tu farmacia · {{ $fmt::decimal($sector['your_rating'], 1) }}</span>
+                </div>
                 <div class="hist-plot">
-                    <span class="hist-avg" style="left: {{ $sector['average_left'] }}%">
-                        <b>Media {{ $fmt::decimal($sector['average'], 2) }}</b>
-                    </span>
-                    <span class="hist-you" style="left: {{ $sector['you_left'] }}%">Tu farmacia · {{ $fmt::decimal($sector['your_rating'], 1) }}</span>
+                    <span class="hist-avg" style="left: {{ $sector['average_left'] }}%"></span>
                     @foreach($sector['histogram'] as $bar)
-                        <i class="{{ $bar['yours'] ? 'is-you' : '' }}" style="height: {{ $bar['height'] }}%"></i>
+                        <span class="hist-col"><i class="{{ $bar['yours'] ? 'is-you' : '' }}" style="height: {{ $bar['height'] }}%"></i></span>
                     @endforeach
                 </div>
                 <div class="hist-axis">
@@ -95,7 +96,7 @@
                 @foreach($sector['evolution'] as $point)
                     <div>
                         <b>{{ $fmt::ordinal($point['position'], true) }}</b>
-                        <i class="{{ $loop->last ? 'is-last' : '' }}" style="height: {{ $point['height'] }}%"></i>
+                        <span class="evo-track"><i class="{{ $loop->last ? 'is-last' : '' }}" style="height: {{ $point['height'] }}%"></i></span>
                         <em>{{ $point['label'] }}</em>
                     </div>
                 @endforeach
@@ -105,13 +106,12 @@
 
         <section class="sector-zones">
             <h3>Tu posición territorial</h3>
-            @foreach($sector['territories'] as $zone)
-                <p class="zone-kind">{{ $zone['kind'] }}</p>
-                <div class="card">
+            <div class="card">
+                @foreach($sector['territories'] as $zone)
                     <table class="table">
                         <thead>
                             <tr>
-                                <th>{{ $zone['name'] }}</th>
+                                <th>{{ $zone['kind'] }}</th>
                                 <th class="num">Posición</th>
                                 <th class="num">Delante</th>
                                 <th class="num">Detrás</th>
@@ -120,7 +120,7 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td></td>
+                                <td>{{ $zone['name'] }}</td>
                                 <td class="num">{{ $fmt::ordinal($zone['position'], true) }}</td>
                                 <td class="num">{{ $zone['ahead'] }}</td>
                                 <td class="num">{{ $zone['behind'] }}</td>
@@ -128,8 +128,8 @@
                             </tr>
                         </tbody>
                     </table>
-                </div>
-            @endforeach
+                @endforeach
+            </div>
         </section>
     </main>
 @endsection

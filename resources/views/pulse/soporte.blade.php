@@ -17,7 +17,7 @@
                 <ul class="support-list">
                     <li>Altas y bajas del personal</li>
                     <li>Consultas sobre REPUTALIS</li>
-                    <li>Asesoramiento y soporte</li>
+                    <li>Análisis de resultado</li>
                 </ul>
             </div>
         </section>
@@ -48,6 +48,13 @@
                         <a class="btn btn-ghost" href="mailto:{{ $email }}">Enviar correo</a>
                     </div>
                 @endif
+            </div>
+        </section>
+        <section class="support-push" id="pulse-push-card" hidden>
+            <h2 class="block-title">Avisos en este móvil</h2>
+            <div class="card support-push-card">
+                <p id="pulse-push-text">Las alertas y las notificaciones pueden llegar a este móvil.</p>
+                <button type="button" class="btn" id="pulse-push-toggle">Activar</button>
             </div>
         </section>
         <form class="logout" id="pulse-logout" method="POST" action="{{ url('/logout') }}" onsubmit="try{localStorage.removeItem('pulse_auth')}catch(e){}">
@@ -82,6 +89,19 @@
         }
     });
     cancel.addEventListener('click', function () { dialog.close(); });
+    var form = document.getElementById('pulse-logout');
+    if (!form) return;
+    form.addEventListener('submit', function (event) {
+        if (form.dataset.pushDone === '1' || typeof window.pulseReleasePush !== 'function') return;
+        event.preventDefault();
+        var release = Promise.resolve(window.pulseReleasePush()).catch(function () {});
+        var wait = new Promise(function (resolve) { setTimeout(resolve, 2500); });
+        Promise.race([release, wait]).finally(function () {
+            form.dataset.pushDone = '1';
+            try { localStorage.removeItem('pulse_auth'); } catch (e) {}
+            form.submit();
+        });
+    });
 })();
 </script>
 @endpush

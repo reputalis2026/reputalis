@@ -138,6 +138,50 @@ self.addEventListener('activate', (event) => {
 });
 
 // pulse-sw 3. Sin fetch/respondWith: la navegación la pinta el navegador y no hay destello negro.
+
+self.addEventListener('push', (event) => {
+  let payload = { title: 'Reputalis', body: '', url: '/pulse', tag: '' };
+  try {
+    if (event.data) payload = Object.assign(payload, event.data.json());
+  } catch (e) {}
+  const title = String(payload.title || 'Reputalis').slice(0, 80);
+  const target = safePulseUrl(payload.url);
+  event.waitUntil(self.registration.showNotification(title, {
+    body: String(payload.body || '').slice(0, 180),
+    icon: '/img/pulse-icon-180.png',
+    badge: '/img/pulse-icon-180.png',
+    tag: payload.tag ? String(payload.tag).slice(0, 64) : undefined,
+    data: { url: target }
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = safePulseUrl(event.notification.data && event.notification.data.url);
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const client of list) {
+      if (client.url.indexOf(self.location.origin + '/pulse') === 0 && 'focus' in client) {
+        if (typeof client.navigate === 'function') {
+          return client.navigate(target).then(() => client.focus()).catch(() => self.clients.openWindow(target));
+        }
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target);
+  }));
+});
+
+function safePulseUrl(raw) {
+  try {
+    const url = new URL(raw || '/pulse', self.location.origin);
+    if (url.origin !== self.location.origin) return self.location.origin + '/pulse';
+    if (url.pathname === '/pulse/salir' || url.pathname.indexOf('/pulse/salir/') === 0) return self.location.origin + '/pulse';
+    if (url.pathname !== '/pulse' && url.pathname.indexOf('/pulse/') !== 0) return self.location.origin + '/pulse';
+    return url.href;
+  } catch (e) {
+    return self.location.origin + '/pulse';
+  }
+}
 SW;
 
         return response($js, 200, [

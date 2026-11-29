@@ -5,6 +5,7 @@ namespace App\Support\ExternalReputation;
 use App\Models\Client;
 use App\Models\ClientExternalReputationAlert;
 use App\Models\ClientExternalReputationSnapshot;
+use App\Support\Pulse\PulsePush;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -261,7 +262,7 @@ class ExternalReputationSyncService
         string $source,
         ?string $searchQueryToPersist = null,
     ): array {
-        return DB::transaction(function () use ($client, $metrics, $source, $searchQueryToPersist) {
+        $result = DB::transaction(function () use ($client, $metrics, $source, $searchQueryToPersist) {
             $previous = $client->externalReputationSnapshots()
                 ->orderByDesc('captured_at')
                 ->first();
@@ -309,6 +310,10 @@ class ExternalReputationSyncService
                 'error' => null,
             ];
         });
+
+        app(PulsePush::class)->queueAfterSnapshot($client, $result['snapshot'], $result['alert']);
+
+        return $result;
     }
 
     /**

@@ -514,7 +514,7 @@ return [
         'current_heading' => 'Estado atual avaliações Google',
         'last_sync_label' => 'Última sincronização',
         'never_synced' => 'Nunca',
-        'no_snapshot' => 'Ainda não há dados. Clique em «Sincronizar agora» ou aguarde o cron (10:00 / 17:00 / 23:55).',
+        'no_snapshot' => 'Ainda não há dados. Clique em «Sincronizar agora» ou aguarde o cron (12:00 / 18:00 / 23:55).',
         'hero' => [
             'google_rating' => 'Nota Google',
             'google_source' => 'Google Maps',

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\PulseController;
+use App\Http\Controllers\PulsePushController;
 use App\Http\Controllers\PulseScreenController;
 use App\Http\Controllers\SurveyController;
 use App\Models\User;
@@ -47,6 +48,8 @@ Route::post('/logout', function (Request $request) {
 })->name('logout')->middleware('web');
 
 Route::middleware(['auth', 'pulse.nocache'])->group(function () {
+    Route::post('/pulse/avisos', [PulsePushController::class, 'store'])->name('pulse.avisos');
+    Route::delete('/pulse/avisos', [PulsePushController::class, 'destroy'])->name('pulse.avisos.baja');
     Route::get('/api/pulse/{client_code}', [PulseController::class, 'metrics'])->name('api.pulse');
     Route::get('/pulse/{client_code}/sw.js', [PulseController::class, 'sw'])->name('pulse.sw');
     Route::get('/pulse/{client_code}/manifest.json', [PulseController::class, 'manifest'])->name('pulse.manifest');
@@ -147,6 +150,7 @@ Route::post('/admin/login', function (Request $request) {
     RateLimiter::clear($rateKey);
     Auth::guard('web')->login($user, $remember);
     $request->session()->regenerate();
+    \App\Filament\Pages\Auth\Login::forgetForbiddenIntendedUrl($user);
     $request->session()->save();
 
     return redirect()->intended('/admin');

@@ -6,7 +6,7 @@
 
 @section('content')
     <main class="screen sector sector-list">
-        <h2 class="block-title">Farmacias de tu código postal</h2>
+        <h2 class="block-title">Competidores cercanos</h2>
         <p class="sub">
             @if($sector['postal_code'] !== '')
                 {{ $sector['postal_code'] }} ·

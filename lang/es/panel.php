@@ -69,12 +69,12 @@ return [
         ],
     ],
     'notifications' => [
-        'navigation_label' => 'Notificaciones',
-        'title' => 'Bandeja de notificaciones',
+        'navigation_label' => 'Pendientes de activación',
+        'title' => 'Pendientes de activación',
         'sender' => 'Remitente',
         'read' => 'Leído',
         'message' => 'Mensaje',
-        'empty_heading' => 'No hay notificaciones',
+        'empty_heading' => 'No hay pendientes de activación',
         'empty_description' => 'Cuando un distribuidor cree un cliente pendiente de activación, aparecerá aquí.',
         'types' => [
             'client_pending_activation' => 'Cliente pendiente de activación',
@@ -82,8 +82,8 @@ return [
         ],
     ],
     'messages' => [
-        'navigation_label' => 'Mensajes',
-        'title' => 'Bandeja de mensajes',
+        'navigation_label' => 'Mensaje con el administrador',
+        'title' => 'Mensaje con el administrador',
         'empty_heading' => 'No hay mensajes',
         'empty_description' => 'Aquí verás cuando crees un cliente pendiente de activación o cuando el superadmin active uno.',
     ],

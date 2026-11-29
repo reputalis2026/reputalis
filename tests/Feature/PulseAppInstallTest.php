@@ -29,6 +29,8 @@ class PulseAppInstallTest extends TestCase
         $this->assertStringContainsString('javascript', (string) $response->headers->get('Content-Type'));
         $response->assertSee('fetch', false);
         $response->assertSee('install', false);
+        $response->assertSee("addEventListener('push'", false);
+        $response->assertDontSee("addEventListener('fetch'", false);
     }
 
     public function test_landing_offers_install_and_login_links_the_manifest(): void

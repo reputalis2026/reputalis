@@ -514,7 +514,7 @@ return [
         'current_heading' => 'Current status Google reviews',
         'last_sync_label' => 'Last sync',
         'never_synced' => 'Never',
-        'no_snapshot' => 'No data yet. Click “Sync now” or wait for the cron (10:00 / 17:00 / 23:55).',
+        'no_snapshot' => 'No data yet. Click “Sync now” or wait for the cron (12:00 / 18:00 / 23:55).',
         'hero' => [
             'google_rating' => 'Google rating',
             'google_source' => 'Google Maps',
