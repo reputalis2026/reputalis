@@ -5,8 +5,6 @@ namespace App\Filament\Pages;
 use App\Models\PanelMessage;
 use App\Models\PanelMessageRecipient;
 use Filament\Pages\Page;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
@@ -52,6 +50,79 @@ class DistributorMessages extends Page implements HasTable
         return auth()->user()?->isDistributor() === true;
     }
 
+    public function mount(): void
+    {
+        static::markUnreadAsRead();
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = static::unreadAttention();
+
+        return $count === null ? null : (string) $count;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return static::unreadAttention() === null ? null : 'success';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return static::unreadAttention() === null ? null : __('panel.messages.badge_unread');
+    }
+
+    /**
+     * Número de mensajes sin leer. Al abrir la pantalla no hay aviso: ya quedan leídos.
+     */
+    public static function unreadAttention(): ?int
+    {
+        static $resolved = false;
+        static $count = null;
+
+        if ($resolved) {
+            return $count;
+        }
+
+        $resolved = true;
+
+        if (auth()->user()?->isDistributor() !== true) {
+            return $count;
+        }
+
+        if (static::viewingMessages()) {
+            static::markUnreadAsRead();
+
+            return $count;
+        }
+
+        $unread = PanelMessageRecipient::query()
+            ->where('user_id', auth()->id())
+            ->whereNull('read_at')
+            ->count();
+
+        return $count = $unread > 0 ? $unread : null;
+    }
+
+    public static function markUnreadAsRead(): void
+    {
+        $userId = auth()->id();
+
+        if ($userId === null) {
+            return;
+        }
+
+        PanelMessageRecipient::query()
+            ->where('user_id', $userId)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+    }
+
+    protected static function viewingMessages(): bool
+    {
+        return request()->route()?->getName() === 'filament.admin.pages.distributor-messages';
+    }
+
     protected function getTableQuery(): Builder
     {
         return PanelMessageRecipient::query()
@@ -73,32 +144,13 @@ class DistributorMessages extends Page implements HasTable
                     ->sortable(),
                 TextColumn::make('panelMessage.type')
                     ->label(__('common.fields.type'))
-                    ->formatStateUsing(fn (?string $state) => $state ? self::typeLabel($state) : __('common.placeholders.empty')),
+                    ->formatStateUsing(fn (?string $state): string => $state ? self::typeLabel($state) : __('common.placeholders.empty')),
                 TextColumn::make('panelMessage.client.namecommercial')
                     ->label(__('common.fields.client'))
                     ->placeholder(__('common.placeholders.empty')),
-                IconColumn::make('read_at')
-                    ->label(__('panel.notifications.read'))
-                    ->boolean()
-                    ->trueIcon('heroicon-o-check-circle')
-                    ->falseIcon('heroicon-o-x-circle')
-                    ->trueColor('success')
-                    ->falseColor('gray'),
             ])
-            ->actions([
-                Action::make('ver')
-                    ->label(__('common.actions.view'))
-                    ->modalHeading(fn (PanelMessageRecipient $record) => $record->panelMessage?->title ?? __('panel.notifications.message'))
-                    ->modalContent(fn (PanelMessageRecipient $record) => view('filament.pages.partials.message-modal', [
-                        'recipient' => $record,
-                        'message' => $record->panelMessage,
-                    ]))
-                    ->modalSubmitAction(false)
-                    ->modalCancelActionLabel(__('common.actions.close'))
-                    ->action(function (PanelMessageRecipient $record): void {
-                        $record->markAsRead();
-                    }),
-            ])
+            ->actions([])
+            ->recordAction(null)
             ->emptyStateHeading(__('panel.messages.empty_heading'))
             ->emptyStateDescription(__('panel.messages.empty_description'))
             ->emptyStateIcon('heroicon-o-envelope');

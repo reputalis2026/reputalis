@@ -22,7 +22,7 @@
             </div>
         </section>
         <section class="support-contact">
-            <h2 class="block-title">Contacto</h2>
+            <h2 class="block-title">{{ $contactName ? 'Contacto: '.$contactName : 'Contacto' }}</h2>
             <div class="stack">
                 @if($phone)
                     <div class="card contact">
@@ -46,6 +46,18 @@
                             <strong>{{ $email }}</strong>
                         </div>
                         <a class="btn btn-ghost" href="mailto:{{ $email }}">Enviar correo</a>
+                    </div>
+                @endif
+                @if($whatsapp)
+                    <div class="card contact">
+                        <span class="support-icon" aria-hidden="true">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0e7f88" stroke-width="1.7"><path d="M5 19l1.5-3.5A8 8 0 1 1 12 20a8 8 0 0 1-3.5-.8L5 19z"/><path d="M9 10c.2 1.2 1.2 2.4 2.4 3l.6-.6 1.5.4c.2 0 .6.4.4.8-.3.6-1.2 1-2 .6-1.6-.8-2.8-2.6-3.2-4.2-.2-.8.2-1.4.8-1.6l.8-.2.6 1.4-.5.6c.2.2.3.4.6.8z"/></svg>
+                        </span>
+                        <div class="grow">
+                            <span class="muted">WhatsApp</span>
+                            <strong>{{ $whatsapp }}</strong>
+                        </div>
+                        <a class="btn" href="https://wa.me/{{ preg_replace('/\D+/', '', $whatsapp) }}" target="_blank" rel="noopener">Escribir</a>
                     </div>
                 @endif
             </div>

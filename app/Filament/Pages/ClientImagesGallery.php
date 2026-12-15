@@ -2,39 +2,43 @@
 
 namespace App\Filament\Pages;
 
-use App\Models\Client;
-use App\Models\Employee;
-use App\Support\ClientImagePaths;
-use Filament\Forms\Components\Select;
+use App\Models\ToolImage;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Tables\Actions\Action;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Concerns\InteractsWithTable;
+use Filament\Tables\Contracts\HasTable;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
-class ClientImagesGallery extends Page implements HasForms
+class ClientImagesGallery extends Page implements HasForms, HasTable
 {
     use InteractsWithForms;
+    use InteractsWithTable;
 
     protected static ?string $navigationIcon = 'heroicon-o-photo';
 
     protected static string $view = 'filament.pages.client-images-gallery';
 
-    public ?string $clientId = null;
-
-    public ?string $employeeId = null;
-
     public ?array $data = [];
 
     public static function getNavigationLabel(): string
     {
-        return __('panel.client_images.navigation_label');
+        return __('panel.tool_images.title');
     }
 
     public function getTitle(): string
     {
-        return __('panel.client_images.title');
+        return __('panel.tool_images.title');
     }
 
     public static function getNavigationGroup(): ?string
@@ -45,6 +49,11 @@ class ClientImagesGallery extends Page implements HasForms
     public function getMaxContentWidth(): \Filament\Support\Enums\MaxWidth|string|null
     {
         return \Filament\Support\Enums\MaxWidth::Full;
+    }
+
+    public function getPanelBackUrl(): string
+    {
+        return AdditionalTools::getUrl();
     }
 
     public static function shouldRegisterNavigation(): bool
@@ -61,196 +70,127 @@ class ClientImagesGallery extends Page implements HasForms
 
     public function mount(): void
     {
-        $clientId = request()->query('client');
-        if (filled($clientId) && ! $this->scopedClientsQuery()->whereKey($clientId)->exists()) {
-            $clientId = null;
-        }
-
-        $this->clientId = $clientId;
-        $this->employeeId = null;
-        $this->form->fill([
-            'clientId' => $this->clientId,
-        ]);
+        $this->form->fill();
     }
 
     public function form(Form $form): Form
     {
         return $form
             ->schema([
-                Select::make('clientId')
-                    ->label(__('panel.client_images.select_client'))
-                    ->placeholder(__('panel.client_images.filter_placeholder'))
-                    ->options(fn (): array => $this->clientOptions())
-                    ->searchable()
-                    ->preload()
-                    ->nullable()
-                    ->live()
-                    ->afterStateUpdated(function (?string $state): void {
-                        if (! filled($state) || ! $this->scopedClientsQuery()->whereKey($state)->exists()) {
-                            $this->clientId = null;
-                            $this->employeeId = null;
-
-                            return;
-                        }
-
-                        $this->clientId = $state;
-                        $this->employeeId = null;
-                    }),
+                TextInput::make('name')
+                    ->label(__('common.fields.name'))
+                    ->required()
+                    ->maxLength(255),
+                FileUpload::make('image')
+                    ->label(__('panel.tool_images.image'))
+                    ->acceptedFileTypes([
+                        'image/png',
+                        'image/jpeg',
+                        'image/webp',
+                        'image/gif',
+                    ])
+                    ->required()
+                    ->disk('public')
+                    ->directory('tool-images')
+                    ->maxSize(15360)
+                    ->validationAttribute(__('panel.tool_images.image'))
+                    ->validationMessages([
+                        'mimetypes' => __('panel.tool_images.mimetypes'),
+                        'uploaded' => __('panel.tool_images.uploaded'),
+                        'required' => __('panel.tool_images.required'),
+                        'max' => __('panel.tool_images.max'),
+                    ]),
             ])
+            ->columns(2)
             ->statePath('data');
     }
 
-    /**
-     * @return array<string, string>
-     */
-    protected function clientOptions(): array
+    public function save(): void
     {
-        return $this->scopedClientsQuery()
-            ->orderBy('namecommercial')
-            ->get(['id', 'namecommercial', 'code'])
-            ->mapWithKeys(fn (Client $client) => [
-                $client->id => $client->namecommercial,
+        $state = $this->form->getState();
+        $path = Arr::first(Arr::wrap($state['image'] ?? null));
+        $name = trim((string) ($state['name'] ?? ''));
+
+        if ($name === '' || ! is_string($path) || $path === '' || ! Storage::disk('public')->exists($path)) {
+            Notification::make()
+                ->danger()
+                ->title(__('panel.tool_images.invalid'))
+                ->send();
+
+            return;
+        }
+
+        ToolImage::query()->create([
+            'name' => $name,
+            'path' => $path,
+            'uploaded_by' => auth()->id(),
+        ]);
+
+        $this->form->fill();
+
+        Notification::make()
+            ->success()
+            ->title(__('panel.tool_images.saved'))
+            ->send();
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->query(fn (): Builder => ToolImage::query()->orderByDesc('created_at'))
+            ->columns([
+                TextColumn::make('name')
+                    ->label(__('common.fields.name'))
+                    ->searchable()
+                    ->sortable(),
             ])
-            ->all();
+            ->searchPlaceholder(__('panel.tool_images.search'))
+            ->actions([
+                Action::make('download')
+                    ->label(__('panel.tool_images.download'))
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->action(fn (ToolImage $record): StreamedResponse => $this->download($record->id)),
+                Action::make('delete')
+                    ->label(__('common.actions.delete'))
+                    ->icon('heroicon-o-trash')
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading(__('panel.tool_images.delete_confirm'))
+                    ->modalDescription('')
+                    ->modalSubmitActionLabel(__('common.actions.delete'))
+                    ->modalCancelActionLabel(__('common.actions.cancel'))
+                    ->action(function (ToolImage $record): void {
+                        $this->deleteImage($record->id);
+                    }),
+            ])
+            ->emptyStateHeading(fn (): string => filled($this->getTableSearch())
+                ? __('panel.tool_images.empty_search')
+                : __('panel.tool_images.empty'))
+            ->emptyStateDescription(null)
+            ->emptyStateIcon('heroicon-o-photo');
     }
 
-    protected function scopedClientsQuery(): Builder
+    public function download(string $imageId): StreamedResponse
     {
-        $query = Client::query()->where('is_active', true);
-        $user = auth()->user();
+        abort_unless(static::canAccess(), 403);
 
-        if ($user?->isSuperAdmin()) {
-            return $query;
-        }
+        $image = ToolImage::query()->findOrFail($imageId);
+        abort_unless(Storage::disk('public')->exists($image->path), 404);
 
-        if ($user?->isDistributor()) {
-            return $query->where('created_by', $user->id);
-        }
-
-        return $query->whereRaw('1 = 0');
+        return Storage::disk('public')->download($image->path, $image->downloadFilename());
     }
 
-    public function getSelectedClient(): ?Client
+    public function deleteImage(string $imageId): void
     {
-        if (! filled($this->clientId)) {
-            return null;
-        }
+        abort_unless(static::canAccess(), 403);
 
-        return $this->scopedClientsQuery()
-            ->with(['employees' => fn ($q) => $q->orderBy('name')])
-            ->find($this->clientId);
-    }
+        $image = ToolImage::query()->findOrFail($imageId);
+        Storage::disk('public')->delete($image->path);
+        $image->delete();
 
-    /**
-     * @return Collection<int, array{path: string, url: string, label: string, is_current: bool}>
-     */
-    public function getBusinessImagesProperty(): Collection
-    {
-        $client = $this->getSelectedClient();
-
-        return $client
-            ? collect(ClientImagePaths::listBusinessImages($client))
-            : collect();
-    }
-
-    /**
-     * @return Collection<int, array{employee: Employee, current_url: ?string, count: int, images: array}>
-     */
-    public function getEmployeeFoldersProperty(): Collection
-    {
-        $client = $this->getSelectedClient();
-
-        return $client
-            ? collect(ClientImagePaths::listEmployeeFolders($client))
-            : collect();
-    }
-
-    public function getSelectedEmployee(): ?Employee
-    {
-        $client = $this->getSelectedClient();
-        if (! $client || ! filled($this->employeeId)) {
-            return null;
-        }
-
-        return $client->employees->firstWhere('id', $this->employeeId);
-    }
-
-    /**
-     * @return Collection<int, array{path: string, url: string, label: string, is_current: bool}>
-     */
-    public function getEmployeeImagesProperty(): Collection
-    {
-        $client = $this->getSelectedClient();
-        $employee = $this->getSelectedEmployee();
-
-        if (! $client || ! $employee) {
-            return collect();
-        }
-
-        return collect(ClientImagePaths::listImagesForEmployee($client, $employee));
-    }
-
-    /**
-     * @return Collection<int, array{client: Client, logo_url: ?string, initials: string}>
-     */
-    public function getClientRowsProperty(): Collection
-    {
-        return $this->scopedClientsQuery()
-            ->orderBy('namecommercial')
-            ->get(['id', 'namecommercial', 'code', 'logo'])
-            ->map(function (Client $client) {
-                $logoUrl = null;
-                if (filled($client->logo)) {
-                    $logoUrl = ClientImagePaths::publicUrl($client->logo);
-                }
-
-                return [
-                    'client' => $client,
-                    'logo_url' => $logoUrl,
-                    'initials' => mb_strtoupper(mb_substr((string) $client->namecommercial, 0, 1)),
-                ];
-            })
-            ->values();
-    }
-
-    public function toggleClient(string $clientId): void
-    {
-        if (! $this->scopedClientsQuery()->whereKey($clientId)->exists()) {
-            return;
-        }
-
-        if ($this->clientId === $clientId) {
-            $this->clientId = null;
-            $this->employeeId = null;
-            $this->form->fill(['clientId' => null]);
-
-            return;
-        }
-
-        $this->clientId = $clientId;
-        $this->employeeId = null;
-        $this->form->fill(['clientId' => $clientId]);
-    }
-
-    public function openEmployee(string $employeeId): void
-    {
-        $client = $this->getSelectedClient();
-        if (! $client || ! $client->employees->contains('id', $employeeId)) {
-            return;
-        }
-
-        $this->employeeId = $employeeId;
-    }
-
-    public function clearEmployee(): void
-    {
-        $this->employeeId = null;
-    }
-
-    public function clearFilter(): void
-    {
-        $this->clientId = null;
-        $this->employeeId = null;
-        $this->form->fill(['clientId' => null]);
+        Notification::make()
+            ->success()
+            ->title(__('panel.tool_images.deleted'))
+            ->send();
     }
 }

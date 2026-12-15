@@ -37,6 +37,8 @@ class Client extends Model
         'telefono_cliente',
         'support_phone',
         'support_email',
+        'support_whatsapp',
+        'support_contact_name',
         'distribution_conditions',
         'owner_id',
         'created_by',
@@ -84,21 +86,38 @@ class Client extends Model
     }
 
     /**
-     * Teléfono y correo de Soporte de la app: los del distribuidor de esta farmacia.
+     * Contacto de Soporte en la app.
+     * Si quien creó la farmacia es un distribuidor, son los datos de ese distribuidor.
+     * Si no, son los guardados en el propio cliente.
      *
-     * @return array{phone: ?string, email: ?string}
+     * @return array{phone: ?string, email: ?string, whatsapp: ?string, name: ?string}
      */
     public function distributorSupportContact(): array
     {
         $this->loadMissing('createdBy.ownedClient');
         $creator = $this->createdBy;
-        $distributor = ($creator && $creator->isDistributor()) ? $creator->ownedClient : null;
-        $phone = trim((string) ($distributor?->support_phone ?? ''));
-        $email = trim((string) ($distributor?->support_email ?? ''));
+        $source = ($creator && $creator->isDistributor() && $creator->ownedClient)
+            ? $creator->ownedClient
+            : $this;
+
+        return self::supportContactValues($source);
+    }
+
+    /**
+     * @return array{phone: ?string, email: ?string, whatsapp: ?string, name: ?string}
+     */
+    public static function supportContactValues(?self $source): array
+    {
+        $phone = trim((string) ($source?->support_phone ?? ''));
+        $email = trim((string) ($source?->support_email ?? ''));
+        $whatsapp = trim((string) ($source?->support_whatsapp ?? ''));
+        $name = trim((string) ($source?->support_contact_name ?? ''));
 
         return [
             'phone' => $phone !== '' ? $phone : null,
             'email' => $email !== '' ? $email : null,
+            'whatsapp' => $whatsapp !== '' ? $whatsapp : null,
+            'name' => $name !== '' ? $name : null,
         ];
     }
 
@@ -197,6 +216,15 @@ class Client extends Model
     {
         return $this->hasMany(ClientCall::class, 'client_id')
             ->orderByDesc('called_at');
+    }
+
+    /**
+     * Personas de contacto del cliente.
+     */
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(ClientContact::class, 'client_id')
+            ->orderBy('created_at');
     }
 
     /**

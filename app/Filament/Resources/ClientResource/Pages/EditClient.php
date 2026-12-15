@@ -54,8 +54,6 @@ class EditClient extends EditRecord
         $this->record->loadMissing('owner');
         if ($this->record->owner) {
             $data['admin_email'] = $this->record->owner->admin_email;
-            $data['admin_name'] = $this->record->owner->fullname;
-            $data['admin_dni'] = $this->record->owner->dni;
             $data['access_email'] = $this->record->owner->email;
         }
 
@@ -150,8 +148,6 @@ class EditClient extends EditRecord
         $this->wasInactiveBeforeSave = $this->record->is_active === false;
 
         $ownerPassword = $data['access_password'] ?? null;
-        $ownerName = $data['admin_name'] ?? null;
-        $ownerDni = $data['admin_dni'] ?? null;
         $adminEmail = $data['admin_email'] ?? null;
         $raw = $this->form->getRawState();
         $raw = is_array($raw) ? $raw : (is_object($raw) && method_exists($raw, 'toArray') ? $raw->toArray() : []);
@@ -195,13 +191,6 @@ class EditClient extends EditRecord
         if ($this->record->owner) {
             $owner = $this->record->owner;
 
-            if ($ownerName) {
-                $owner->fullname = $ownerName;
-                $owner->name = explode(' ', $ownerName)[0] ?? $ownerName;
-            }
-            if ($ownerDni !== null) {
-                $owner->dni = $ownerDni;
-            }
             if ($adminEmail !== null) {
                 $owner->admin_email = $adminEmail;
             }

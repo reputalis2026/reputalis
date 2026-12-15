@@ -9,6 +9,7 @@ use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\SubNavigationPosition;
+use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\Section as InfolistSection;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Infolist;
@@ -159,6 +160,41 @@ class ClientResource extends Resource
                     ])
                     ->columns(2),
 
+                Forms\Components\Section::make(__('panel.distributors.support_section'))
+                    ->icon('heroicon-o-phone')
+                    ->schema([
+                        Forms\Components\TextInput::make('support_contact_name')
+                            ->label(__('panel.distributors.support_name'))
+                            ->maxLength(255),
+                        Forms\Components\TextInput::make('support_phone')
+                            ->label(__('panel.distributors.support_phone'))
+                            ->tel()
+                            ->maxLength(30),
+                        Forms\Components\TextInput::make('support_email')
+                            ->label(__('panel.distributors.support_email'))
+                            ->email()
+                            ->maxLength(255),
+                        Forms\Components\TextInput::make('support_whatsapp')
+                            ->label(__('panel.distributors.support_whatsapp'))
+                            ->tel()
+                            ->maxLength(30),
+                    ])
+                    ->columns(2)
+                    ->visible(function ($livewire): bool {
+                        $user = auth()->user();
+                        if (! $user?->isSuperAdmin()) {
+                            return false;
+                        }
+                        if ($livewire instanceof \App\Filament\Resources\ClientResource\Pages\CreateClient) {
+                            return true;
+                        }
+                        if (! $livewire instanceof \App\Filament\Resources\ClientResource\Pages\EditClient) {
+                            return false;
+                        }
+                        $creator = $livewire->record?->createdBy;
+                        return ! $creator || ! $creator->isDistributor();
+                    }),
+
                 Forms\Components\Section::make(__('client.sections.google_maps'))
                     ->icon('heroicon-o-map-pin')
                     ->description(__('client.descriptions.google_maps'))
@@ -193,31 +229,31 @@ class ClientResource extends Resource
                         $livewire instanceof \App\Filament\Resources\ClientResource\Pages\EditClient
                     ),
 
-                // Bloque 3: Datos del Administrador
-                Forms\Components\Section::make(__('client.sections.admin'))
-                    ->icon('heroicon-o-user-circle')
+                Forms\Components\Section::make(__('client.sections.contacts'))
+                    ->icon('heroicon-o-users')
                     ->schema([
-                        Forms\Components\TextInput::make('admin_dni')
-                            ->label(__('client.form.admin_dni'))
-                            ->maxLength(20)
-                            ->placeholder(__('client.placeholders.dni'))
-                            ->regex('/^[0-9]{8}[A-Za-z]$|^[XYZ][0-9]{7}[A-Za-z]$/')
-                            ->validationAttribute('DNI')
-                            ->afterStateHydrated(function (Forms\Components\TextInput $component, $state, $record) {
-                                if ($record?->owner?->dni) {
-                                    $component->state($record->owner->dni);
-                                }
-                            }),
-                        Forms\Components\TextInput::make('admin_name')
-                            ->label(__('client.form.admin_name'))
-                            ->maxLength(255)
-                            ->afterStateHydrated(function (Forms\Components\TextInput $component, $state, $record) {
-                                if ($record?->owner?->fullname) {
-                                    $component->state($record->owner->fullname);
-                                }
-                            }),
+                        Forms\Components\Repeater::make('contacts')
+                            ->relationship()
+                            ->hiddenLabel()
+                            ->schema([
+                                Forms\Components\TextInput::make('name')
+                                    ->label(__('common.fields.name'))
+                                    ->required()
+                                    ->maxLength(255),
+                                Forms\Components\TextInput::make('phone')
+                                    ->label(__('common.fields.phone'))
+                                    ->tel()
+                                    ->maxLength(30),
+                                Forms\Components\TextInput::make('email')
+                                    ->label(__('common.fields.email'))
+                                    ->email()
+                                    ->maxLength(255),
+                            ])
+                            ->columns(3)
+                            ->defaultItems(0)
+                            ->addActionLabel(__('client.form.add_contact'))
+                            ->reorderable(false),
                     ])
-                    ->columns(2)
                     ->visible(fn ($livewire) => $livewire instanceof \App\Filament\Resources\ClientResource\Pages\CreateClient ||
                         $livewire instanceof \App\Filament\Resources\ClientResource\Pages\EditClient
                     ),
@@ -366,13 +402,18 @@ class ClientResource extends Resource
                             ->columnSpanFull(),
                     ])
                     ->columns(2),
-                InfolistSection::make(__('client.sections.admin'))
-                    ->icon('heroicon-o-user-circle')
+                InfolistSection::make(__('client.sections.contacts'))
+                    ->icon('heroicon-o-users')
                     ->schema([
-                        TextEntry::make('owner.fullname')->label(__('client.form.admin_name'))->placeholder(__('common.placeholders.empty')),
-                        TextEntry::make('owner.dni')->label(__('client.form.admin_dni'))->placeholder(__('common.placeholders.empty')),
-                    ])
-                    ->columns(2),
+                        RepeatableEntry::make('contacts')
+                            ->hiddenLabel()
+                            ->schema([
+                                TextEntry::make('name')->label(__('common.fields.name'))->placeholder(__('common.placeholders.empty')),
+                                TextEntry::make('phone')->label(__('common.fields.phone'))->placeholder(__('common.placeholders.empty')),
+                                TextEntry::make('email')->label(__('common.fields.email'))->placeholder(__('common.placeholders.empty')),
+                            ])
+                            ->columns(3),
+                    ]),
                 InfolistSection::make(__('client.sections.access'))
                     ->icon('heroicon-o-key')
                     ->schema([

@@ -62,8 +62,10 @@ class DistributorSupport extends Page implements HasForms
     {
         $client = $this->distributor();
         $this->form->fill([
+            'support_contact_name' => $client->support_contact_name,
             'support_phone' => $client->support_phone,
             'support_email' => $client->support_email,
+            'support_whatsapp' => $client->support_whatsapp,
         ]);
     }
 
@@ -72,8 +74,10 @@ class DistributorSupport extends Page implements HasForms
         return $form
             ->schema([
                 Section::make(__('panel.distributors.support_section'))
-                    ->description(__('panel.distributors.support_help'))
                     ->schema([
+                        TextInput::make('support_contact_name')
+                            ->label(__('panel.distributors.support_name'))
+                            ->maxLength(255),
                         TextInput::make('support_phone')
                             ->label(__('panel.distributors.support_phone'))
                             ->tel()
@@ -84,6 +88,10 @@ class DistributorSupport extends Page implements HasForms
                             ->email()
                             ->required()
                             ->maxLength(255),
+                        TextInput::make('support_whatsapp')
+                            ->label(__('panel.distributors.support_whatsapp'))
+                            ->tel()
+                            ->maxLength(30),
                     ])
                     ->columns(2),
             ])
@@ -94,8 +102,10 @@ class DistributorSupport extends Page implements HasForms
     {
         $data = $this->form->getState();
         $client = $this->distributor();
+        $client->support_contact_name = $data['support_contact_name'] ?? null;
         $client->support_phone = $data['support_phone'];
         $client->support_email = $data['support_email'];
+        $client->support_whatsapp = $data['support_whatsapp'] ?? null;
         $client->save();
 
         Notification::make()

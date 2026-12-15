@@ -35,10 +35,10 @@ Hecho aparte. [~~Cierre de sesión al ver el panel del cliente.~~](#sesion-panel
 19. [~~C6. Ficha de empleado: solo nombre y apellidos.~~](#c6) OK
 20. [~~B11. Duraciones de 6, 12, 18, 24 y 36 meses, y otra fecha.~~](#b11) OK
 21. [~~D1. Llamadas: tabla corta y punto en el menú.~~](#d1) OK
-22. [A5](#a5), [A6](#a6) y [D3](#d3). Contacto de soporte en la app: WhatsApp y nombre.
-23. [C3. Mensajes del distribuidor: fecha, tipo, cliente y visto.](#c3)
-24. [B10. Personas de contacto, y quitar los datos del administrador.](#b10)
-25. [D4. Imágenes de herramientas: una imagen con nombre y descarga.](#d4)
+22. [~~A5~~](#a5), [~~A6~~](#a6) y [~~D3~~](#d3). Contacto de soporte en la app: WhatsApp y nombre. OK
+23. [~~C3. Mensajes del distribuidor: fecha, tipo y cliente.~~](#c3) OK
+24. [~~B10. Personas de contacto, y quitar los datos del administrador.~~](#b10) OK
+25. [~~D4. Imágenes de herramientas: una imagen con nombre y descarga.~~](#d4) OK
 26. [B4](#b4) y [D6](#d6). Entrar en Clientes, igual para distribuidor y superadmin.
 27. [D7. Distribuidores, igual que Clientes.](#d7)
 28. [C8. Empleados en tabla, con activos e inactivos.](#c8)
@@ -84,19 +84,19 @@ En Soporte, la lista dice «Análisis de resultado». El WhatsApp de esta pantal
 
 <a id="a5"></a>
 
-### A5. WhatsApp en el panel
+### A5. WhatsApp en el panel. OK
 
-Donde el distribuidor y el superadmin guardan el teléfono y el correo de soporte, añadir el número de WhatsApp.
+Donde el distribuidor y el superadmin guardan el teléfono y el correo de soporte, también está el número de WhatsApp.
 
 Ese número se enseña en Soporte de la PWA, debajo del teléfono y del correo.
 
 <a id="a6"></a>
 
-### A6. Nombre en el contacto de la PWA
+### A6. Nombre en el contacto de la PWA. OK
 
-En Soporte, el bloque de contacto pasa a «Contacto: » y el nombre del distribuidor.
+En Soporte, el bloque de contacto dice «Contacto: » y el nombre guardado.
 
-Hoy el teléfono y el correo salen solo si quien creó la farmacia es un distribuidor.
+Si quien creó la farmacia es un distribuidor, salen sus datos. Si no, salen los que guardó el superadmin en ese cliente.
 
 <a id="a7"></a>
 
@@ -198,11 +198,11 @@ Teléfono negocio, teléfono cliente y correo del administrador están en Datos 
 
 <a id="b10"></a>
 
-### B10. Personas de contacto
+### B10. Personas de contacto. OK
 
-Quitar «Datos del administrador».
+«Datos del administrador» ya no está al crear, editar ni ver un cliente. El correo del administrador sigue en Datos del cliente.
 
-Poner una card de personas de contacto: nombre, teléfono y correo. Un botón añade otra persona.
+Hay una card de personas de contacto: nombre, teléfono y correo. El botón «Añadir persona» suma otra.
 
 <a id="b11"></a>
 
@@ -244,11 +244,9 @@ Hoy el aviso se crea al dar de alta un cliente y sigue en la bandeja aunque ya e
 
 <a id="c3"></a>
 
-### C3. Mensajes del distribuidor
+### C3. Mensajes del distribuidor. OK
 
-Cada mensaje muestra fecha, tipo y cliente.
-
-Se distingue si el mensaje está visto o no. La fecha de lectura ya se guarda.
+La tabla muestra fecha, tipo y cliente. No hay botón Ver ni marca de visto en la fila. Si hay mensajes sin leer, el menú muestra un aviso verde con el número. Al entrar en la pantalla se marcan como leídos y el aviso desaparece.
 
 <a id="c4"></a>
 
@@ -308,25 +306,19 @@ La lista sigue en el sistema. La encuesta que rellena el cliente y la de la PWA 
 
 <a id="d3"></a>
 
-### D3. Contacto de soporte en la app
+### D3. Contacto de soporte en la app. OK
 
-El apartado pasa a llamarse «Contacto de soporte en app».
+El apartado se llama «Contacto de soporte en app». Lo edita el distribuidor en su menú y el superadmin en la ficha del distribuidor. Si el superadmin crea un cliente sin distribuidor, también lo rellena ahí.
 
-Lo tiene el distribuidor y también el superadmin, por si crea un cliente.
-
-Dentro se quitan el texto informativo y el mini título.
-
-Se añade WhatsApp, que es A5, y un campo con el nombre del distribuidor. Ese nombre es el de «Contacto: » en la PWA, que es A6.
+Se quitó el texto informativo. Dentro están el nombre, el teléfono, el correo y el WhatsApp.
 
 <a id="d4"></a>
 
-### D4. Imágenes en herramientas
+### D4. Imágenes en herramientas. OK
 
-En Herramientas adicionales, la parte de imágenes queda en subir una imagen con un nombre.
+En Herramientas adicionales, Imágenes sirve para subir una imagen con un nombre. Ya no muestra logos ni fotos de empleados.
 
-Se quita el resto. La imagen se guarda con ese nombre y se descarga con un botón. La descarga ya está a medias.
-
-Hoy esa pantalla enseña logos y fotos de empleados por cliente.
+La imagen se guarda con ese nombre. La lista es una tabla con buscador por nombre. Cada una tiene un botón para descargarla y otro para eliminarla.
 
 <a id="d5"></a>
 

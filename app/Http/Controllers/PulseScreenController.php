@@ -207,6 +207,8 @@ class PulseScreenController extends Controller
         return view('pulse.soporte', array_merge($this->frame($client, 'Soporte'), [
             'phone' => $contact['phone'],
             'email' => $contact['email'],
+            'whatsapp' => $contact['whatsapp'],
+            'contactName' => $contact['name'],
         ]));
     }
 
