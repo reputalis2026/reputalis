@@ -39,9 +39,9 @@ Hecho aparte. [~~Cierre de sesión al ver el panel del cliente.~~](#sesion-panel
 23. [~~C3. Mensajes del distribuidor: fecha, tipo y cliente.~~](#c3) OK
 24. [~~B10. Personas de contacto, y quitar los datos del administrador.~~](#b10) OK
 25. [~~D4. Imágenes de herramientas: una imagen con nombre y descarga.~~](#d4) OK
-26. [B4](#b4) y [D6](#d6). Entrar en Clientes, igual para distribuidor y superadmin.
-27. [D7. Distribuidores, igual que Clientes.](#d7)
-28. [C8. Empleados en tabla, con activos e inactivos.](#c8)
+26. [~~B4~~](#b4) y [~~D6~~](#d6). Entrar en Clientes, igual para distribuidor y superadmin. OK
+27. [~~D7. Distribuidores, igual que Clientes.~~](#d7) OK
+28. [~~C8. Empleados en tabla, con activos e inactivos.~~](#c8) OK
 29. [A10. Textos de la encuesta, cuando se señalen.](#a10)
 30. [A9. Tope de encuestas por dispositivo.](#a9)
 31. [C4. Gama azul o gris en las cards del cliente.](#c4)
@@ -158,11 +158,11 @@ Al editar un cliente o un distribuidor ya no se sube el logo. En la lista de cli
 
 <a id="b4"></a>
 
-### B4. Entrar en Clientes
+### B4. Entrar en Clientes. OK
 
-Al entrar un distribuidor o un superadmin, la primera pantalla deja de ser el dashboard y pasa a ser Clientes.
+Al entrar un distribuidor o un superadmin, la primera pantalla es Clientes. El dashboard ya no sale en el menú.
 
-En esa página se juntan los filtros del dashboard: activos, inactivos y de baja próxima.
+En esa página están los filtros Activos, Inactivos y Baja próxima. Baja próxima son los activos que terminan en los dos próximos meses.
 
 <a id="b5"></a>
 
@@ -276,13 +276,11 @@ En empleados de un cliente sin empleados queda un solo botón «Añadir empleado
 
 <a id="c8"></a>
 
-### C8. Lista de empleados
+### C8. Lista de empleados. OK
 
-Se quita el texto «Empleados (número)».
+Ya no sale «Empleados (número)». Arriba están Activos (número) e Inactivos (número).
 
-Se muestran Activos (número) e Inactivos (número).
-
-Las cards pasan a una tabla: nombre del empleado, editar y copiar enlace.
+La lista es una tabla: nombre del empleado, editar y copiar enlace. Al entrar, Activos queda marcado. En inactivos sigue el botón de eliminar.
 
 ## Cuarta tanda
 
@@ -330,17 +328,15 @@ Las fichas que estaban en Farmacia o en Carnicería quedan en Farmacias. Herbola
 
 <a id="d6"></a>
 
-### D6. Primera pantalla del superadmin
+### D6. Primera pantalla del superadmin. OK
 
-La primera pantalla de Clientes del superadmin queda igual que la del distribuidor, la de B4.
-
-Sin dashboard al entrar, y con los mismos filtros y columnas.
+La primera pantalla de Clientes del superadmin es la misma que la del distribuidor: sin dashboard al entrar, y con los filtros Activos, Inactivos y Baja próxima y las mismas columnas.
 
 <a id="d7"></a>
 
-### D7. Lista de distribuidores
+### D7. Lista de distribuidores. OK
 
-El apartado Distribuidores se deja como va a quedar el de Clientes.
+Distribuidores queda como Clientes en columnas: nombre comercial, razón social, fecha de inicio, fecha de fin y estado. Los filtros son Activos e Inactivos. Baja próxima no aplica a un distribuidor. Pulsar una fila abre la ficha.
 
 <a id="d8"></a>
 

@@ -14,8 +14,8 @@ return [
     'count' => 'Funcionários (:count)',
     'no_photo' => 'Sem foto',
     'tabs' => [
-        'active' => 'Funcionários ativos',
-        'inactive' => 'Funcionários inativos',
+        'active' => 'Ativos',
+        'inactive' => 'Inativos',
     ],
     'empty' => [
         'heading' => 'Não há funcionários',

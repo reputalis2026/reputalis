@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ClientResource\Pages;
 
 use App\Filament\Resources\ClientResource;
 use App\Models\Client;
+use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Resources\Components\Tab;
 use Filament\Resources\Pages\ListRecords;
@@ -44,20 +45,21 @@ class ListClients extends ListRecords
 
     public function getTabs(): array
     {
-        $user = auth()->user();
+        return [
+            'activos' => Tab::make(__('client.table.active'))
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('is_active', true)),
+            'inactivos' => Tab::make(__('client.table.inactive'))
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('is_active', false)),
+            'baja_proxima' => Tab::make(__('client.table.ending_soon'))
+                ->modifyQueryUsing(function (Builder $query): Builder {
+                    $limit = Carbon::today()->addMonths(2)->endOfDay();
 
-        $tabs = [
-            'todos' => Tab::make(__('client.table.all_clients'))
-                ->modifyQueryUsing(fn (Builder $query) => $query->withoutTrashed()),
+                    return $query
+                        ->where('is_active', true)
+                        ->whereNotNull('fecha_fin')
+                        ->where('fecha_fin', '<=', $limit);
+                }),
         ];
-
-        // Solo SuperAdmin debe ver la pestaña de eliminados/restauración.
-        if ($user?->isSuperAdmin() === true) {
-            $tabs['eliminados'] = Tab::make(__('client.table.deleted_clients'))
-                ->modifyQueryUsing(fn (Builder $query) => $query->withTrashed()->onlyTrashed());
-        }
-
-        return $tabs;
     }
 
     protected function getHeaderActions(): array

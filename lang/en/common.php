@@ -19,6 +19,7 @@ return [
     ],
     'fields' => [
         'active' => 'Active',
+        'actions' => 'Actions',
         'alias' => 'Alias',
         'client' => 'Client',
         'code' => 'Code',

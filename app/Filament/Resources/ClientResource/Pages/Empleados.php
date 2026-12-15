@@ -82,6 +82,7 @@ class Empleados extends Page
     public function getEmployees()
     {
         return $this->getRecord()->employees()
+            ->with('nfcTokens')
             ->where('is_active', $this->employeeStatusTab === 'active')
             ->orderBy('name')
             ->get();
@@ -90,6 +91,16 @@ class Empleados extends Page
     public function getEmployeesCount(): int
     {
         return $this->getRecord()->employees()->count();
+    }
+
+    public function getActiveEmployeesCount(): int
+    {
+        return $this->getRecord()->employees()->where('is_active', true)->count();
+    }
+
+    public function getInactiveEmployeesCount(): int
+    {
+        return $this->getRecord()->employees()->where('is_active', false)->count();
     }
 
     public function switchEmployeeStatusTab(string $tab): void

@@ -147,6 +147,7 @@ return [
         'all' => 'Todos',
         'active' => 'Ativos',
         'inactive' => 'Inativos',
+        'ending_soon' => 'Fim próximo',
         'all_clients' => 'Todos os clientes',
         'deleted_clients' => 'Clientes eliminados',
         'last_call' => 'Última chamada',

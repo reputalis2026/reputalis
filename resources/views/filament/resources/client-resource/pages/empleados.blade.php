@@ -10,98 +10,10 @@
         $employeesCount = $this->getEmployeesCount();
         $canEdit = $this->canEditEmpleados();
         $tabs = [
-            'active' => __('employees.tabs.active'),
-            'inactive' => __('employees.tabs.inactive'),
+            'active' => __('employees.tabs.active').' ('.$this->getActiveEmployeesCount().')',
+            'inactive' => __('employees.tabs.inactive').' ('.$this->getInactiveEmployeesCount().')',
         ];
     @endphp
-
-    <style>
-        .client-employees-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 1rem;
-            align-items: stretch;
-        }
-
-        .client-employees-card {
-            width: 100%;
-            min-width: 0;
-        }
-
-        .client-employees-photo,
-        .client-employees-photo-placeholder {
-            display: flex;
-            width: 5rem;
-            height: 5rem;
-            flex: 0 0 5rem;
-        }
-
-        .client-employees-photo {
-            border-radius: 9999px;
-            object-fit: cover;
-            box-shadow: 0 0 0 2px rgba(229, 231, 235, 1);
-        }
-
-        .client-employees-photo-placeholder {
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: .15rem;
-            border-radius: 9999px;
-            background: linear-gradient(180deg, #f8fafc 0%, #e5e7eb 100%);
-            color: #94a3b8;
-            box-shadow: inset 0 0 0 2px rgba(148, 163, 184, .22);
-        }
-
-        .client-employees-photo-placeholder svg {
-            width: 2rem;
-            height: 2rem;
-        }
-
-        .client-employees-photo-placeholder span {
-            font-size: .56rem;
-            font-weight: 700;
-            line-height: 1;
-            text-transform: uppercase;
-            letter-spacing: .04em;
-        }
-
-        .dark .client-employees-photo-placeholder {
-            background: linear-gradient(180deg, rgb(55 65 81) 0%, rgb(31 41 55) 100%);
-            color: #cbd5e1;
-            box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12);
-        }
-
-        .dark .client-employees-photo {
-            box-shadow: 0 0 0 2px rgba(255, 255, 255, .1);
-        }
-
-        @media (min-width: 640px) {
-            .client-employees-photo,
-            .client-employees-photo-placeholder {
-                width: 6rem;
-                height: 6rem;
-                flex-basis: 6rem;
-            }
-
-            .client-employees-photo-placeholder svg {
-                width: 2.35rem;
-                height: 2.35rem;
-            }
-        }
-
-        @media (max-width: 1024px) {
-            .client-employees-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 640px) {
-            .client-employees-grid {
-                grid-template-columns: minmax(0, 1fr);
-            }
-        }
-    </style>
 
     @if (!$canEdit)
         <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
@@ -129,112 +41,84 @@
         </x-filament::section>
     @else
         <div class="space-y-4">
-            <p class="text-sm font-medium text-gray-500 dark:text-gray-400">
-                {{ __('employees.count', ['count' => $employeesCount]) }}
-            </p>
-
             <div class="flex flex-wrap gap-2">
                 @foreach ($tabs as $key => $label)
-                    <button
+                    <x-filament::button
                         type="button"
+                        size="sm"
+                        :color="$employeeStatusTab === $key ? 'primary' : 'gray'"
+                        :outlined="$employeeStatusTab !== $key"
                         wire:click="switchEmployeeStatusTab('{{ $key }}')"
-                        class="rounded-lg px-4 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
-                        @class([
-                            'bg-primary-600 text-white shadow hover:bg-primary-700 focus:ring-primary-500 dark:bg-primary-500 dark:hover:bg-primary-600' => $employeeStatusTab === $key,
-                            'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600' => $employeeStatusTab !== $key,
-                        ])
                     >
                         {{ $label }}
-                    </button>
+                    </x-filament::button>
                 @endforeach
             </div>
 
-            <x-filament::section>
-                <x-slot name="heading">{{ $tabs[$employeeStatusTab] ?? $tabs['active'] }}</x-slot>
-
-                @if ($employees->isEmpty())
-                    <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('employees.empty.read_only') }}</p>
-                @else
-                    <div class="client-employees-grid">
-                        @foreach ($employees as $employee)
-                            <div
-                                class="client-employees-card fi-section flex flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10"
-                            >
-                                <div @class([
-                                    'flex flex-col items-center p-4 text-center',
-                                    'opacity-75' => ! $employee->is_active,
-                                ])>
-                                    @if ($employee->photo)
-                                        <img
-                                            src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($employee->photo) }}"
-                                            alt="{{ $employee->name }}"
-                                            @class([
-                                                'client-employees-photo',
-                                                'grayscale' => ! $employee->is_active,
-                                            ])
-                                        />
-                                    @else
-                                        <div class="client-employees-photo-placeholder" aria-label="{{ __('employees.no_photo') }}">
-                                            <x-filament::icon icon="heroicon-o-user" />
-                                            <span>{{ __('employees.no_photo') }}</span>
-                                        </div>
-                                    @endif
-                                    <h3 class="mt-3 text-base font-semibold text-gray-950 dark:text-white sm:mt-3">
+            @if ($employees->isEmpty())
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('employees.empty.read_only') }}</p>
+            @else
+                <div class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-gray-50 text-xs font-medium uppercase tracking-wide text-gray-500 dark:bg-white/5 dark:text-gray-400">
+                            <tr>
+                                <th class="px-4 py-3">{{ __('common.fields.name') }}</th>
+                                <th class="px-4 py-3 text-right">{{ __('common.fields.actions') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 dark:divide-white/10">
+                            @foreach ($employees as $employee)
+                                @php
+                                    $surveyUrl = $employee->surveyUrl();
+                                @endphp
+                                <tr>
+                                    <td class="px-4 py-3 font-medium text-gray-950 dark:text-white">
                                         {{ $employee->name }}
-                                    </h3>
-                                    @if ($employee->position)
-                                        <p class="mt-1 text-sm font-medium text-gray-600 dark:text-gray-300">
-                                            {{ $employee->position }}
-                                        </p>
-                                    @endif
-                                </div>
-                                <div class="mt-auto flex flex-wrap items-center justify-center gap-1.5 border-t border-gray-200 px-3 py-2.5 dark:border-white/10">
-                                    @php
-                                        $token = $employee->nfcTokens?->token;
-                                        $surveyUrl = $token ? url('/survey/nfc/' . $token) : null;
-                                    @endphp
-                                    @if ($canEdit)
-                                        <x-filament::button
-                                            tag="a"
-                                            :href="\App\Filament\Resources\EmployeeResource::getUrl('edit', ['record' => $employee]).'?client_id='.$record->id"
-                                            size="sm"
-                                            color="gray"
-                                            icon="heroicon-o-pencil-square"
-                                            outlined
-                                        >
-                                            {{ __('common.actions.edit') }}
-                                        </x-filament::button>
-                                        @if (! $employee->is_active)
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex flex-wrap items-center justify-end gap-2">
+                                            @if ($canEdit)
+                                                <x-filament::button
+                                                    tag="a"
+                                                    :href="\App\Filament\Resources\EmployeeResource::getUrl('edit', ['record' => $employee]).'?client_id='.$record->id"
+                                                    size="sm"
+                                                    color="gray"
+                                                    icon="heroicon-o-pencil-square"
+                                                    outlined
+                                                >
+                                                    {{ __('common.actions.edit') }}
+                                                </x-filament::button>
+                                                @if (! $employee->is_active)
+                                                    <x-filament::button
+                                                        size="sm"
+                                                        color="danger"
+                                                        icon="heroicon-o-trash"
+                                                        outlined
+                                                        wire:click="deleteEmployee('{{ $employee->id }}')"
+                                                        wire:confirm="{{ __('employees.actions.delete_confirm', ['name' => $employee->name]) }}"
+                                                    >
+                                                        {{ __('common.actions.delete') }}
+                                                    </x-filament::button>
+                                                @endif
+                                            @endif
                                             <x-filament::button
                                                 size="sm"
-                                                color="danger"
-                                                icon="heroicon-o-trash"
+                                                color="gray"
+                                                icon="heroicon-o-clipboard-document"
                                                 outlined
-                                                wire:click="deleteEmployee('{{ $employee->id }}')"
-                                                wire:confirm="{{ __('employees.actions.delete_confirm', ['name' => $employee->name]) }}"
+                                                data-copy-url="{{ $surveyUrl }}"
+                                                onclick="window.reputalisCopyEmployeeSurveyUrl(this.dataset.copyUrl)"
                                             >
-                                                {{ __('common.actions.delete') }}
+                                                {{ __('common.actions.copy_link') }}
                                             </x-filament::button>
-                                        @endif
-                                    @endif
-                                    @if ($surveyUrl)
-                                        <x-filament::button
-                                            size="sm"
-                                            color="gray"
-                                            icon="heroicon-o-clipboard-document"
-                                            outlined
-                                            data-copy-url="{{ $surveyUrl }}"
-                                            onclick="window.reputalisCopyEmployeeSurveyUrl(this.dataset.copyUrl)"
-                                        >
-                                            {{ __('common.actions.copy_link') }}
-                                        </x-filament::button>
-                                    @endif
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-            </x-filament::section>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
         </div>
     @endif
 

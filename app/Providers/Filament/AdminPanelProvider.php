@@ -47,8 +47,14 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.75rem')
             // Evita que el nombre/logo del cliente sea un enlace clicable.
             ->homeUrl(function (): ?string {
-                if (auth()->user()?->isClientOwner()) {
+                $user = auth()->user();
+
+                if ($user?->isClientOwner()) {
                     return null;
+                }
+
+                if ($user?->isSuperAdmin() || $user?->isDistributor()) {
+                    return \App\Filament\Resources\ClientResource::getUrl('index');
                 }
 
                 return url('/admin');

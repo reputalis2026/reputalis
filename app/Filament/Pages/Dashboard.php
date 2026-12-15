@@ -12,6 +12,13 @@ class Dashboard extends BaseDashboard
     public function mount(): void
     {
         $user = auth()->user();
+
+        if ($user?->isSuperAdmin() || $user?->isDistributor()) {
+            $this->redirect(ClientResource::getUrl('index'));
+
+            return;
+        }
+
         $client = $user?->isClientOwner() ? $user->ownedClient : null;
 
         if ($client && ClientResource::canView($client)) {
@@ -21,7 +28,7 @@ class Dashboard extends BaseDashboard
 
     public static function shouldRegisterNavigation(): bool
     {
-        return ! \App\Support\ClientPanel::isActive();
+        return false;
     }
 
     public static function getNavigationLabel(): string

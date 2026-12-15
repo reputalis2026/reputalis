@@ -41,6 +41,10 @@ class Employee extends Model
                 'is_active' => (bool) $employee->is_active,
             ]);
         });
+
+        static::created(function (Employee $employee): void {
+            $employee->ensureSurveyToken();
+        });
     }
 
     /**
@@ -76,6 +80,43 @@ class Employee extends Model
     public function nfcTokens(): HasOne
     {
         return $this->hasOne(NfcToken::class, 'employee_id');
+    }
+
+    /**
+     * Cada empleado tiene un enlace de encuesta propio. Si falta, se crea.
+     */
+    public function ensureSurveyToken(): NfcToken
+    {
+        $record = $this->nfcTokens()->first();
+
+        if ($record) {
+            $this->setRelation('nfcTokens', $record);
+
+            return $record;
+        }
+
+        $record = $this->nfcTokens()->create([
+            'client_id' => $this->client_id,
+            'token' => $this->generateUniqueSurveyToken(),
+            'is_active' => (bool) $this->is_active,
+        ]);
+        $this->setRelation('nfcTokens', $record);
+
+        return $record;
+    }
+
+    public function surveyUrl(): string
+    {
+        return url('/survey/nfc/'.$this->ensureSurveyToken()->token);
+    }
+
+    private function generateUniqueSurveyToken(): string
+    {
+        do {
+            $token = Str::random(32);
+        } while (NfcToken::query()->where('token', $token)->exists());
+
+        return $token;
     }
 
     public static function resolveForClientSurvey(string $clientId, ?string $employeeId, ?string $employeeCode): ?self
