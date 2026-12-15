@@ -30,11 +30,11 @@ De menos a más.
 15. [~~D9. Condiciones de distribución.~~](#d9) OK
 Hecho aparte. [~~Cierre de sesión al ver el panel del cliente.~~](#sesion-panel) OK
 16. [~~B5. Columnas de la tabla de clientes.~~](#b5) OK
-17. [B9. Teléfono y correo dentro de los datos del cliente.](#b9)
-18. [B1. Web pública más sencilla, con Acceder.](#b1)
-19. [C6. Ficha de empleado: solo nombre y apellidos.](#c6)
-20. [B11. Duraciones de 6, 12, 18, 24 y 36 meses, y otra fecha.](#b11)
-21. [D1. Llamadas: tabla corta y punto en el menú.](#d1)
+17. [~~B9. Teléfono y correo dentro de los datos del cliente.~~](#b9) OK
+18. [~~B1. Web pública más sencilla, con Acceder.~~](#b1) OK
+19. [~~C6. Ficha de empleado: solo nombre y apellidos.~~](#c6) OK
+20. [~~B11. Duraciones de 6, 12, 18, 24 y 36 meses, y otra fecha.~~](#b11) OK
+21. [~~D1. Llamadas: tabla corta y punto en el menú.~~](#d1) OK
 22. [A5](#a5), [A6](#a6) y [D3](#d3). Contacto de soporte en la app: WhatsApp y nombre.
 23. [C3. Mensajes del distribuidor: fecha, tipo, cliente y visto.](#c3)
 24. [B10. Personas de contacto, y quitar los datos del administrador.](#b10)
@@ -138,11 +138,9 @@ Falta señalar cuáles.
 
 <a id="b1"></a>
 
-### B1. Web pública
+### B1. Web pública. OK
 
-`reputalis.org` queda más sencilla, parecida a la entrada de la PWA y sin nombre de cliente: logo de Reputalis, un texto informativo como el de la PWA y un botón Acceder.
-
-Hoy esa página tiene el logo y el botón Descargar.
+`reputalis.org` muestra el logo de Reputalis, el texto «Tu reputación se construye cada día.» y el botón Acceder. No lleva nombre de cliente. Acceder abre el login del panel. La descarga queda para el punto 32.
 
 <a id="b2"></a>
 
@@ -194,9 +192,9 @@ El orden de los campos sigue igual. Falta que se diga cómo reordenarlos.
 
 <a id="b9"></a>
 
-### B9. Teléfono y correo del cliente
+### B9. Teléfono y correo del cliente. OK
 
-Meter teléfono y correo electrónico en los datos del cliente.
+Teléfono negocio, teléfono cliente y correo del administrador están en Datos del cliente, al crear, al editar y en la ficha. En Datos del administrador quedan el DNI y el nombre.
 
 <a id="b10"></a>
 
@@ -208,13 +206,11 @@ Poner una card de personas de contacto: nombre, teléfono y correo. Un botón a�
 
 <a id="b11"></a>
 
-### B11. Duración de la activación
+### B11. Duración de la activación. OK
 
-Las opciones pasan a 6, 12, 18, 24 y 36 meses, y otra fecha.
+Al activar, las opciones son 6, 12, 18, 24 y 36 meses, y otra fecha. El interruptor de activo solo lo mueve el superadmin.
 
-Hoy son 12, 24, 36 y otra fecha. El interruptor de activo solo lo mueve el superadmin.
-
-La duración la elige el distribuidor, o el superadmin si es él quien crea el cliente. Quien habla con el cliente es el distribuidor.
+Que el distribuidor elija esa duración y que el superadmin la vea antes de activar queda en el punto 34.
 
 <a id="b12"></a>
 
@@ -270,11 +266,9 @@ La gestión de empleados del distribuidor, la de C6, C7 y C8, se queda.
 
 <a id="c6"></a>
 
-### C6. Ficha de empleado
+### C6. Ficha de empleado. OK
 
-En nuevo empleado y en modificar empleado solo queda un campo: nombre y apellidos, juntos.
-
-Se quita el botón de activo y todo lo demás hasta el logo, foto incluida.
+Al crear y al editar un empleado solo queda el campo «Nombre y apellidos». Se quitaron el puesto, la foto y el interruptor de activo. La lista de empleados no cambia.
 
 <a id="c7"></a>
 
@@ -296,15 +290,13 @@ Las cards pasan a una tabla: nombre del empleado, editar y copiar enlace.
 
 <a id="d1"></a>
 
-### D1. Llamadas del cliente
+### D1. Llamadas del cliente. OK
 
-Se borran los textos informativos.
+Se quitaron los textos informativos, la columna de estado y el botón Ver.
 
-La tabla se queda con cliente, próxima llamada y última llamada. Al pulsar la línea se entra en las llamadas de ese cliente.
+La tabla queda con cliente, próxima llamada y última llamada. Las dos fechas se leen más grandes. La de hoy va en verde claro, la de los tres días siguientes en ámbar claro y la vencida en rojo claro. Al pulsar la línea se entra en las llamadas de ese cliente. Si se ha entrado desde esta tabla, el botón de abajo dice «Volver a llamadas». Si se ha entrado desde el cliente, dice «Volver a clientes».
 
-En el menú de la izquierda, si hay llamadas que realizar, se pone un punto. El color, verde o rojo, se decide al hacerla.
-
-Hoy la tabla ya tiene cliente, última llamada, próxima llamada y un estado de retraso, más un botón Ver.
+En el menú de la izquierda sale el número de llamadas que hacer. Rojo si hay vencidas, con ese número. Verde, con las de hoy, si no hay vencidas. Si no hay ninguna para ahora, no sale nada.
 
 <a id="d2"></a>
 

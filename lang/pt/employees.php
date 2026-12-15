@@ -39,7 +39,7 @@ return [
         'section_nfc' => 'Token NFC',
         'section_nfc_description' => 'Token NFC 1–1 por funcionário. Não editável.',
         'client_name' => 'Nome do cliente',
-        'name' => 'Nome',
+        'name' => 'Nome e apelidos',
         'alias' => 'Alias / identificador',
         'alias_help' => 'Identificador curto para usar em inquéritos ou como código.',
         'photo' => 'Foto',

@@ -233,8 +233,21 @@ class ClientPanel
         return $client;
     }
 
+    public static function cameFromCallsList(): bool
+    {
+        $path = request()->path();
+        $onClientCalls = str_contains((string) request()->route()?->getName(), 'clients.llamadas')
+            || (bool) preg_match('#(?:^|/)clients/[^/]+/llamadas$#', $path);
+
+        return $onClientCalls && request()->query('from') === 'calls';
+    }
+
     public static function previewExitUrl(?Client $client = null): ?string
     {
+        if (self::cameFromCallsList()) {
+            return \App\Filament\Pages\ClientCalls::getUrl();
+        }
+
         $client ??= self::staffReturnClient() ?? self::previewClient();
 
         if (! $client) {

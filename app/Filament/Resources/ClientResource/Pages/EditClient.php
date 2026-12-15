@@ -64,8 +64,12 @@ class EditClient extends EditRecord
             $start = $this->record->fecha_inicio_alta;
             $end = $this->record->fecha_fin;
             $months = $start->diffInMonths($end);
-            if ($months >= 11 && $months <= 13) {
+            if ($months >= 5 && $months <= 7) {
+                $data['activation_duration'] = 6;
+            } elseif ($months >= 11 && $months <= 13) {
                 $data['activation_duration'] = 12;
+            } elseif ($months >= 17 && $months <= 19) {
+                $data['activation_duration'] = 18;
             } elseif ($months >= 23 && $months <= 25) {
                 $data['activation_duration'] = 24;
             } elseif ($months >= 35 && $months <= 37) {
@@ -176,7 +180,7 @@ class EditClient extends EditRecord
             $data['fecha_inicio_alta'] = $this->record->fecha_inicio_alta;
         }
 
-        // Si se eligió duración 12/24/36 meses, calcular fecha_fin desde fecha_inicio_alta
+        // Si se eligió una duración en meses, calcular fecha_fin desde fecha_inicio_alta
         $raw = $this->form->getRawState();
         $raw = is_array($raw) ? $raw : (is_object($raw) && method_exists($raw, 'toArray') ? $raw->toArray() : []);
         $duration = $raw['activation_duration'] ?? $data['activation_duration'] ?? null;

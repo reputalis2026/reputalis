@@ -42,6 +42,7 @@ return [
     'preview' => [
         'viewing' => 'Viewing the panel of :client',
         'back' => 'Back to clients',
+        'back_to_calls' => 'Back to calls',
     ],
     'hub' => [
         'cards' => [
@@ -102,7 +103,14 @@ return [
         'country' => 'Country',
         'customer_phone' => 'Client phone',
         'end_date' => 'End date (expiration)',
-        'end_date_help' => 'It is calculated automatically with 12/24/36 months, or you can choose it manually with "Custom date".',
+        'end_date_help' => 'It is calculated automatically with 6, 12, 18, 24 or 36 months, or you can choose it manually with "Custom date".',
+        'months' => [
+            6 => '6 months',
+            12 => '12 months',
+            18 => '18 months',
+            24 => '24 months',
+            36 => '36 months',
+        ],
         'logo' => 'Client logo',
         'nif' => 'Tax ID',
         'password' => 'Password',
@@ -441,6 +449,7 @@ return [
         'schedule_next' => 'Schedule next call',
         'schedule_heading' => 'Schedule next call',
         'next_scheduled' => 'Next call scheduled',
+        'next_not_before_today' => 'The next call cannot be before today.',
         'date_time' => 'Date and time',
         'observations' => 'Observations',
         'edit_notes' => 'Edit notes',

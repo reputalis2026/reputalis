@@ -42,6 +42,7 @@ return [
     'preview' => [
         'viewing' => 'Viendo el panel de :client',
         'back' => 'Volver a clientes',
+        'back_to_calls' => 'Volver a llamadas',
     ],
     'hub' => [
         'cards' => [
@@ -102,7 +103,14 @@ return [
         'country' => 'País',
         'customer_phone' => 'Teléfono cliente',
         'end_date' => 'Fecha de fin (expiración)',
-        'end_date_help' => 'Se calcula automáticamente con 12/24/36 meses, o elíjala manualmente con "Otra fecha".',
+        'end_date_help' => 'Se calcula automáticamente con 6, 12, 18, 24 o 36 meses, o elíjala manualmente con "Otra fecha".',
+        'months' => [
+            6 => '6 meses',
+            12 => '12 meses',
+            18 => '18 meses',
+            24 => '24 meses',
+            36 => '36 meses',
+        ],
         'logo' => 'Logo del cliente',
         'nif' => 'NIF',
         'password' => 'Contraseña',
@@ -441,6 +449,7 @@ return [
         'schedule_next' => 'Programar próxima llamada',
         'schedule_heading' => 'Programar próxima llamada',
         'next_scheduled' => 'Próxima llamada programada',
+        'next_not_before_today' => 'La próxima llamada no puede ser anterior a hoy.',
         'date_time' => 'Fecha y hora',
         'observations' => 'Observaciones',
         'edit_notes' => 'Editar notas',

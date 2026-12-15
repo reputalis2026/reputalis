@@ -137,6 +137,25 @@ class ClientResource extends Resource
                             ->default(fn () => \App\Models\Sector::orderBy('sort_order')->orderBy('name')->value('name'))
                             ->searchable()
                             ->native(false),
+                        Forms\Components\TextInput::make('telefono_negocio')
+                            ->label(__('client.form.business_phone'))
+                            ->tel()
+                            ->maxLength(30)
+                            ->placeholder(__('client.placeholders.business_phone')),
+                        Forms\Components\TextInput::make('telefono_cliente')
+                            ->label(__('client.form.customer_phone'))
+                            ->tel()
+                            ->maxLength(30)
+                            ->placeholder(__('client.placeholders.customer_phone')),
+                        Forms\Components\TextInput::make('admin_email')
+                            ->label(__('client.form.admin_email'))
+                            ->email()
+                            ->maxLength(255)
+                            ->afterStateHydrated(function (Forms\Components\TextInput $component, $state, $record) {
+                                if ($record?->owner) {
+                                    $component->state($record->owner->admin_email);
+                                }
+                            }),
                     ])
                     ->columns(2),
 
@@ -197,25 +216,6 @@ class ClientResource extends Resource
                                     $component->state($record->owner->fullname);
                                 }
                             }),
-                        Forms\Components\TextInput::make('admin_email')
-                            ->label(__('client.form.admin_email'))
-                            ->email()
-                            ->maxLength(255)
-                            ->afterStateHydrated(function (Forms\Components\TextInput $component, $state, $record) {
-                                if ($record?->owner) {
-                                    $component->state($record->owner->admin_email);
-                                }
-                            }),
-                        Forms\Components\TextInput::make('telefono_negocio')
-                            ->label(__('client.form.business_phone'))
-                            ->tel()
-                            ->maxLength(30)
-                            ->placeholder(__('client.placeholders.business_phone')),
-                        Forms\Components\TextInput::make('telefono_cliente')
-                            ->label(__('client.form.customer_phone'))
-                            ->tel()
-                            ->maxLength(30)
-                            ->placeholder(__('client.placeholders.customer_phone')),
                     ])
                     ->columns(2)
                     ->visible(fn ($livewire) => $livewire instanceof \App\Filament\Resources\ClientResource\Pages\CreateClient ||
@@ -288,9 +288,11 @@ class ClientResource extends Resource
                         Forms\Components\Select::make('activation_duration')
                             ->label(__('client.form.activation_duration'))
                             ->options([
-                                12 => '12 meses',
-                                24 => '24 meses',
-                                36 => '36 meses',
+                                6 => __('client.form.months.6'),
+                                12 => __('client.form.months.12'),
+                                18 => __('client.form.months.18'),
+                                24 => __('client.form.months.24'),
+                                36 => __('client.form.months.36'),
                                 'custom' => __('client.form.custom_date'),
                             ])
                             ->default(12)
@@ -357,6 +359,7 @@ class ClientResource extends Resource
                         TextEntry::make('sector')->label(__('client.form.sector'))->placeholder(__('common.placeholders.empty')),
                         TextEntry::make('telefono_negocio')->label(__('client.form.business_phone'))->placeholder(__('common.placeholders.empty')),
                         TextEntry::make('telefono_cliente')->label(__('client.form.customer_phone'))->placeholder(__('common.placeholders.empty')),
+                        TextEntry::make('owner.admin_email')->label(__('client.form.admin_email'))->placeholder(__('common.placeholders.empty')),
                         TextEntry::make('google_place_id')
                             ->label(__('client.form.google_place_id'))
                             ->placeholder(__('common.placeholders.empty'))
@@ -368,7 +371,6 @@ class ClientResource extends Resource
                     ->schema([
                         TextEntry::make('owner.fullname')->label(__('client.form.admin_name'))->placeholder(__('common.placeholders.empty')),
                         TextEntry::make('owner.dni')->label(__('client.form.admin_dni'))->placeholder(__('common.placeholders.empty')),
-                        TextEntry::make('owner.admin_email')->label(__('client.form.admin_email'))->placeholder(__('common.placeholders.empty')),
                     ])
                     ->columns(2),
                 InfolistSection::make(__('client.sections.access'))

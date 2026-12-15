@@ -8,4 +8,6 @@ return [
     'pending_heading' => 'Llamadas pendientes',
     'pending_description' => 'Ordenado por la próxima llamada más cercana. Las llamadas vencidas se muestran en rojo.',
     'status' => 'Estado',
+    'badge_overdue' => 'Hay llamadas vencidas',
+    'badge_today' => 'Hay llamadas para hoy',
 ];

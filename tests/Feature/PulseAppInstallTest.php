@@ -33,13 +33,15 @@ class PulseAppInstallTest extends TestCase
         $response->assertDontSee("addEventListener('fetch'", false);
     }
 
-    public function test_landing_offers_install_and_login_links_the_manifest(): void
+    public function test_landing_links_the_manifest_and_offers_access(): void
     {
         $this->get('/')
             ->assertOk()
             ->assertSee('/pulse/manifest.webmanifest', false)
-            ->assertSee('>Descargar<', false)
-            ->assertSee('beforeinstallprompt', false);
+            ->assertSee('Tu reputación se construye cada día.', false)
+            ->assertSee('>Acceder<', false)
+            ->assertSee('/admin/login', false)
+            ->assertDontSee('>Descargar<', false);
 
         $this->get('/pulse')
             ->assertOk()

@@ -1,15 +1,36 @@
 <x-filament-panels::page>
-    <div class="flex flex-col gap-y-6">
-        <div class="space-y-1">
-            <h2 class="text-base font-semibold text-gray-900 dark:text-white">
-                {{ __('calls.pending_heading') }}
-            </h2>
-            <p class="text-sm text-gray-600 dark:text-gray-300">
-                {{ __('calls.pending_description') }}
-            </p>
-        </div>
+    <style>
+        .call-date {
+            display: inline-block;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.35;
+        }
 
-        {{ $this->table }}
-    </div>
+        .call-date.is-marked {
+            padding: 0.3rem 0.65rem;
+            border-radius: 0.6rem;
+            border: 1px solid transparent;
+        }
+
+        .call-date.is-today {
+            background: #e7f6ee;
+            border-color: #3dae78;
+            color: #146c43;
+        }
+
+        .call-date.is-soon {
+            background: #fff6df;
+            border-color: #e2b657;
+            color: #8a5a12;
+        }
+
+        .call-date.is-overdue {
+            background: #fdecec;
+            border-color: #e08b8b;
+            color: #9a3030;
+        }
+    </style>
+
+    {{ $this->table }}
 </x-filament-panels::page>
-

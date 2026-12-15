@@ -35,11 +35,6 @@ class EmployeeResource extends Resource
 
     public static function form(Form $form): Form
     {
-        $user = auth()->user();
-        $isSuperAdmin = $user?->isSuperAdmin() ?? false;
-        $isDistributor = $user?->isDistributor() ?? false;
-        $isClientOwner = $user?->isClientOwner() ?? false;
-
         return $form
             ->schema([
                 Forms\Components\Section::make(__('employees.form.section_data'))
@@ -47,58 +42,10 @@ class EmployeeResource extends Resource
                         Forms\Components\Hidden::make('client_id')
                             ->default(fn () => request()->query('client_id'))
                             ->required(),
-                        Forms\Components\Placeholder::make('client_display')
-                            ->label(__('employees.form.client_name'))
-                            ->content(fn ($get): string => (string) (\App\Models\Client::find($get('client_id'))?->namecommercial ?? __('common.placeholders.empty')))
-                            ->visible(fn ($get): bool => filled($get('client_id'))),
                         Forms\Components\TextInput::make('name')
                             ->label(__('employees.form.name'))
                             ->required()
                             ->maxLength(255),
-                        Forms\Components\FileUpload::make('photo')
-                            ->label(__('employees.form.photo'))
-                            ->image()
-                            ->disk('public')
-                            ->directory(function ($get, $livewire) {
-                                $clientId = $get('client_id') ?: $livewire->record?->client_id;
-                                $code = (string) (\App\Models\Client::find($clientId)?->code ?? 'tmp');
-                                $employeeId = $livewire->record?->getKey();
-
-                                if (filled($employeeId)) {
-                                    return \App\Support\ClientImagePaths::employeeDirectory($code, (string) $employeeId);
-                                }
-
-                                return \App\Support\ClientImagePaths::employeesDirectory($code);
-                            })
-                            ->visibility('public')
-                            ->imageResizeMode('cover')
-                            ->imageCropAspectRatio('1:1')
-                            ->imagePreviewHeight(120)
-                            ->fetchFileInformation(false)
-                            // Conservar historial de fotos en la carpeta del empleado.
-                            ->deleteUploadedFileUsing(static function (): void {})
-                            ->getUploadedFileUsing(static function (Forms\Components\BaseFileUpload $component, string $file): ?array {
-                                $storage = $component->getDisk();
-
-                                if (! $storage->exists($file)) {
-                                    return null;
-                                }
-
-                                return [
-                                    'name' => basename($file),
-                                    'size' => 0,
-                                    'type' => $storage->mimeType($file) ?: 'image/*',
-                                    'url' => request()->getSchemeAndHttpHost() . '/storage/' . ltrim($file, '/'),
-                                ];
-                            })
-                            ->maxSize(1024),
-                        Forms\Components\TextInput::make('position')
-                            ->label(__('employees.form.position'))
-                            ->maxLength(255)
-                            ->nullable(),
-                        Forms\Components\Toggle::make('is_active')
-                            ->label(__('employees.form.active'))
-                            ->default(true),
                     ]),
             ]);
     }

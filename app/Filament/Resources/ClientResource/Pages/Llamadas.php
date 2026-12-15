@@ -172,11 +172,34 @@ class Llamadas extends Page implements HasTable
                     DateTimePicker::make('next_call_at')
                         ->label(__('client.calls.date_time'))
                         ->required()
-                        ->default(fn () => $this->getRecord()->next_call_at ?? now()->addDays(30)),
+                        ->minDate(fn (): \Carbon\Carbon => now('Europe/Madrid')->startOfDay())
+                        ->rule(function () {
+                            return function (string $attribute, mixed $value, \Closure $fail): void {
+                                if (blank($value)) {
+                                    return;
+                                }
+
+                                $chosen = \Carbon\Carbon::parse($value)->timezone('Europe/Madrid');
+                                if ($chosen->lt(now('Europe/Madrid')->startOfDay())) {
+                                    $fail(__('client.calls.next_not_before_today'));
+                                }
+                            };
+                        })
+                        ->default(fn (): \Carbon\Carbon => $this->defaultNextCallAt()),
                 ])
                 ->action(function (array $data): void {
                     /** @var Client $client */
                     $client = $this->getRecord();
+
+                    $chosen = \Carbon\Carbon::parse($data['next_call_at'])->timezone('Europe/Madrid');
+                    if ($chosen->lt(now('Europe/Madrid')->startOfDay())) {
+                        Notification::make()
+                            ->danger()
+                            ->title(__('client.calls.next_not_before_today'))
+                            ->send();
+
+                        return;
+                    }
 
                     $client->next_call_at = $data['next_call_at'];
                     $client->save();
@@ -187,6 +210,18 @@ class Llamadas extends Page implements HasTable
                         ->send();
                 }),
         ];
+    }
+
+    protected function defaultNextCallAt(): \Carbon\Carbon
+    {
+        $current = $this->getRecord()->next_call_at;
+        $startOfToday = now('Europe/Madrid')->startOfDay();
+
+        if ($current && $current->copy()->timezone('Europe/Madrid')->gte($startOfToday)) {
+            return $current->copy();
+        }
+
+        return now()->addDays(30);
     }
 
     protected function getTableQuery(): Builder

@@ -8,4 +8,6 @@ return [
     'pending_heading' => 'Pending calls',
     'pending_description' => 'Sorted by the nearest next call. Overdue calls are shown in red.',
     'status' => 'Status',
+    'badge_overdue' => 'There are overdue calls',
+    'badge_today' => 'There are calls for today',
 ];

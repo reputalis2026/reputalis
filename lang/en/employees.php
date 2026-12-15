@@ -39,7 +39,7 @@ return [
         'section_nfc' => 'NFC token',
         'section_nfc_description' => '1-to-1 NFC token per employee. Not editable.',
         'client_name' => 'Client name',
-        'name' => 'Name',
+        'name' => 'First and last name',
         'alias' => 'Alias / identifier',
         'alias_help' => 'Short identifier to use in surveys or as a code.',
         'photo' => 'Photo',

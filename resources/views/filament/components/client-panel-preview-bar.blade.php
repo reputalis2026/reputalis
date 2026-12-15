@@ -3,6 +3,9 @@
     @php
         $client = \App\Support\ClientPanel::staffReturnClient();
         $exitUrl = \App\Support\ClientPanel::previewExitUrl($client);
+        $exitLabel = \App\Support\ClientPanel::cameFromCallsList()
+            ? __('client.preview.back_to_calls')
+            : __('client.preview.back');
     @endphp
     @if ($client && filled($exitUrl))
         <div class="reputalis-admin-preview-bar" role="status">
@@ -11,7 +14,7 @@
             </span>
             <a href="{{ $exitUrl }}" class="reputalis-admin-preview-bar-button" wire:navigate>
                 <x-filament::icon icon="heroicon-m-arrow-left" class="h-4 w-4" />
-                <span>{{ __('client.preview.back') }}</span>
+                <span>{{ $exitLabel }}</span>
             </a>
         </div>
         <style>
