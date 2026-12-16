@@ -42,12 +42,12 @@ Hecho aparte. [~~Cierre de sesión al ver el panel del cliente.~~](#sesion-panel
 26. [~~B4~~](#b4) y [~~D6~~](#d6). Entrar en Clientes, igual para distribuidor y superadmin. OK
 27. [~~D7. Distribuidores, igual que Clientes.~~](#d7) OK
 28. [~~C8. Empleados en tabla, con activos e inactivos.~~](#c8) OK
-29. [A10. Textos de la encuesta, cuando se señalen.](#a10)
-30. [A9. Tope de encuestas por dispositivo.](#a9)
-31. [C4. Gama azul o gris en las cards del cliente.](#c4)
-32. [B2. El cliente entra y descarga la PWA.](#b2)
-33. [C2. Pendientes de activación: ir a activar y quitar la línea al activar.](#c2)
-34. [B12. El distribuidor contrata la duración y el superadmin la ve al activar.](#b12)
+29. [~~A10. Textos de la encuesta, cuando se señalen.~~](#a10) OK
+30. [~~A9. Tope de encuestas por dispositivo.~~](#a9) OK
+31. [~~C4. Gama azul o gris en las cards del cliente.~~](#c4) OK
+32. [~~B2. El cliente entra y descarga la PWA.~~](#b2) OK
+33. [~~C2. Pendientes de activación: ir a activar y quitar la línea al activar.~~](#c2) OK
+34. [~~B12. El distribuidor contrata la duración y el superadmin la ve al activar.~~](#b12) OK
 35. [A7. Códigos postales de la comparativa, por cliente.](#a7)
 36. [A8. Ver la PWA del cliente en un marco de móvil.](#a8)
 37. [~~E1. Tres cuentas demo y monitoreo de Google desde ya.~~](#e1) OK
@@ -118,21 +118,19 @@ La dirección normal de la PWA pide el usuario de la farmacia. Hace falta una vi
 
 <a id="a9"></a>
 
-### A9. Tope de encuestas por dispositivo
+### A9. Tope de encuestas por dispositivo. OK
 
-Hoy un mismo dispositivo puede enviar 10 encuestas de esa farmacia en 24 horas. El número está fijo en el código.
+En la encuesta de cada cliente se elige de 1 a 5. Es el número de encuestas que un mismo dispositivo puede enviar de esa farmacia en 24 horas. Las que ya existían quedan en 5.
 
-En la encuesta del cliente, el distribuidor elige de 1 a 5.
-
-El superadmin tiene, además, una opción para todos los clientes: encuestas indefinidas. Sirve para las cuentas demo.
+El superadmin ve además «Encuestas indefinidas» en ese cliente. Mientras esté encendido, el desplegable de 1 a 5 queda bloqueado y no hay tope en las encuestas de ese cliente. El distribuidor no ve ese interruptor. El cliente, en solo lectura, ve el número o «Sin límite».
 
 <a id="a10"></a>
 
-### A10. Textos de la encuesta
+### A10. Textos de la encuesta. OK
 
-Quitar algunos textos informativos y un título pequeño de la pantalla de la encuesta.
+En la encuesta de cada cliente se quitaron el título «Encuesta» y el texto de debajo: «Escala visual de la encuesta (1–5), título y respuestas cuando la puntuación sea baja (1–3). Mínimo 2 respuestas.»
 
-Falta señalar cuáles.
+Los campos se quedan: modo de puntuación, idioma, valoraciones positivas, pregunta, título del bloque y respuestas.
 
 ## Segunda tanda
 
@@ -144,11 +142,11 @@ Falta señalar cuáles.
 
 <a id="b2"></a>
 
-### B2. El cliente entra y descarga
+### B2. El cliente entra y descarga. OK
 
-Acceder abre el login. El rol cliente hoy no entra en el panel: el panel solo deja pasar a superadmin y a distribuidor activo. El cliente entra por la PWA.
+Acceder abre el login en /login. La dirección antigua /admin/login lleva ahí. Si entra un cliente, ve una pantalla con el logo y el botón «Descargar Reputalis». No entra en el panel y no queda la sesión abierta: al volver a Acceder sale otra vez el login. El distribuidor y el superadmin siguen entrando en Clientes y sí quedan dentro.
 
-Hay que dejarle entrar. Después del login ve una pantalla sencilla con el botón de descargar Reputalis, el mismo flujo de instalación que hoy está en la página principal.
+En Android el botón pide instalar la aplicación. En el iPhone explica Compartir y «Añadir a pantalla de inicio». El icono abre la aplicación, y ahí se inicia sesión como hasta ahora.
 
 <a id="b3"></a>
 
@@ -210,15 +208,15 @@ Hay una card de personas de contacto: nombre, teléfono y correo. El botón «A�
 
 Al activar, las opciones son 6, 12, 18, 24 y 36 meses, y otra fecha. El interruptor de activo solo lo mueve el superadmin.
 
-Que el distribuidor elija esa duración y que el superadmin la vea antes de activar queda en el punto 34.
+El distribuidor elige esa duración y el superadmin la ve antes de activar. Está en el punto 34.
 
 <a id="b12"></a>
 
-### B12. Activar con la duración contratada
+### B12. Activar con la duración contratada. OK
 
-Al activar, el superadmin ve antes lo que el distribuidor ha contratado de duración.
+Al crear el cliente, el distribuidor elige 6, 12, 18, 24 o 36 meses, u otra fecha. Puede cambiarla mientras el cliente siga inactivo.
 
-El distribuidor manda esa duración. La fecha de expiración le vuelve al distribuidor para ese cliente cuando el superadmin lo active.
+En la ficha de activación el superadmin ve esa duración antes de pulsar activo. Los meses se cuentan desde el día en que lo activa: si tarda dos días, la fecha de fin es esos dos días más los meses contratados. Con otra fecha se queda la fecha indicada. El distribuidor la ve en la lista de clientes y en la ficha.
 
 ## Tercera tanda
 
@@ -232,15 +230,13 @@ La del administrador se llama «Pendientes de activación».
 
 <a id="c2"></a>
 
-### C2. Pendientes de activación
+### C2. Pendientes de activación. OK
 
-El administrador ve fecha, cliente y distribuidor.
+La bandeja del superadmin muestra fecha, cliente y distribuidor. No hay tipo, icono de leído ni botón Ver.
 
-Desde la línea se va a la pantalla donde se activa ese cliente.
+Al pulsar la fila se abre la edición de ese cliente, donde se activa.
 
-Cuando el cliente queda activado, desaparece de Pendientes de activación.
-
-Hoy el aviso se crea al dar de alta un cliente y sigue en la bandeja aunque ya esté activado. La marca de leído ya existe.
+Si el cliente ya está activo, la fila no sale. Al activarlo desaparece de Pendientes de activación.
 
 <a id="c3"></a>
 
@@ -250,9 +246,9 @@ La tabla muestra fecha, tipo y cliente. No hay botón Ver ni marca de visto en l
 
 <a id="c4"></a>
 
-### C4. Colores dentro del cliente
+### C4. Colores dentro del cliente. OK
 
-Las cards del dashboard, la ficha, la encuesta y el resto de esa zona pasan a una gama de azules o grises, en tonos distintos.
+Las cards de la entrada del cliente pasan a azules y grises, cada una en un tono distinto: dashboard en azul, ficha en gris, encuesta en gris azulado, empleados en gris claro y llamadas en azul más oscuro. Ya no están en cian, verde, naranja ni violeta.
 
 <a id="c5"></a>
 

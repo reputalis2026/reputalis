@@ -4,11 +4,12 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\EditProfile;
+use App\Http\Middleware\RedirectClientFromPanel;
+use App\Http\Middleware\RedirectPanelLoginUrl;
 use App\Http\Middleware\SyncClientPanelPreview;
 use App\Http\SetPanelLocale;
 use App\Support\ClientPanel;
 use App\Support\PanelLocale;
-use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -111,6 +112,7 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->middleware([
+                RedirectPanelLoginUrl::class,
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
@@ -123,7 +125,7 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,
+                RedirectClientFromPanel::class,
                 SyncClientPanelPreview::class,
             ]);
     }

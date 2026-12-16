@@ -65,113 +65,113 @@
         }
 
         .client-hub-card--dashboard {
-            background: #cffafe;
-            border-color: #67e8f9;
-            color: #155e75;
+            background: #dbeafe;
+            border-color: #93c5fd;
+            color: #1e3a8a;
         }
 
         .client-hub-card--dashboard .client-hub-card-icon {
-            background: #0891b2;
-            color: #ecfeff;
-            box-shadow: 0 0 0 3px rgba(8, 145, 178, .18);
+            background: #1d4ed8;
+            color: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, .16);
         }
 
         .client-hub-card--dashboard:hover {
-            border-color: #22d3ee;
-        }
-
-        .client-hub-card--profile {
-            background: #d1fae5;
-            border-color: #6ee7b7;
-            color: #065f46;
-        }
-
-        .client-hub-card--profile .client-hub-card-icon {
-            background: #059669;
-            color: #ecfdf5;
-            box-shadow: 0 0 0 3px rgba(5, 150, 105, .18);
-        }
-
-        .client-hub-card--profile:hover {
-            border-color: #34d399;
-        }
-
-        .client-hub-card--survey {
-            background: #ffedd5;
-            border-color: #fdba74;
-            color: #9a3412;
-        }
-
-        .client-hub-card--survey .client-hub-card-icon {
-            background: #ea580c;
-            color: #fff7ed;
-            box-shadow: 0 0 0 3px rgba(234, 88, 12, .18);
-        }
-
-        .client-hub-card--survey:hover {
-            border-color: #fb923c;
-        }
-
-        .client-hub-card--employees {
-            background: #ede9fe;
-            border-color: #c4b5fd;
-            color: #5b21b6;
-        }
-
-        .client-hub-card--employees .client-hub-card-icon {
-            background: #7c3aed;
-            color: #f5f3ff;
-            box-shadow: 0 0 0 3px rgba(124, 58, 237, .18);
-        }
-
-        .client-hub-card--employees:hover {
-            border-color: #a78bfa;
-        }
-
-        .client-hub-card--calls {
-            background: #dbeafe;
-            border-color: #93c5fd;
-            color: #1e40af;
-        }
-
-        .client-hub-card--calls .client-hub-card-icon {
-            background: #2563eb;
-            color: #eff6ff;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, .18);
-        }
-
-        .client-hub-card--calls:hover {
             border-color: #60a5fa;
         }
 
+        .client-hub-card--profile {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+            color: #1f2937;
+        }
+
+        .client-hub-card--profile .client-hub-card-icon {
+            background: #4b5563;
+            color: #f9fafb;
+            box-shadow: 0 0 0 3px rgba(75, 85, 99, .16);
+        }
+
+        .client-hub-card--profile:hover {
+            border-color: #9ca3af;
+        }
+
+        .client-hub-card--survey {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+            color: #1e293b;
+        }
+
+        .client-hub-card--survey .client-hub-card-icon {
+            background: #334155;
+            color: #f8fafc;
+            box-shadow: 0 0 0 3px rgba(51, 65, 85, .16);
+        }
+
+        .client-hub-card--survey:hover {
+            border-color: #64748b;
+        }
+
+        .client-hub-card--employees {
+            background: #eef2f6;
+            border-color: #c5ced6;
+            color: #243044;
+        }
+
+        .client-hub-card--employees .client-hub-card-icon {
+            background: #5c6b7a;
+            color: #f8fafc;
+            box-shadow: 0 0 0 3px rgba(92, 107, 122, .16);
+        }
+
+        .client-hub-card--employees:hover {
+            border-color: #94a3b8;
+        }
+
+        .client-hub-card--calls {
+            background: #c9d7ef;
+            border-color: #7ea0c9;
+            color: #172554;
+        }
+
+        .client-hub-card--calls .client-hub-card-icon {
+            background: #1e3a8a;
+            color: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, .16);
+        }
+
+        .client-hub-card--calls:hover {
+            border-color: #5b7cb5;
+        }
+
         .dark .client-hub-card--dashboard {
-            background: rgba(8, 145, 178, .42);
-            border-color: rgba(103, 232, 249, .35);
-            color: #a5f3fc;
+            background: rgba(29, 78, 216, .32);
+            border-color: rgba(147, 197, 253, .35);
+            color: #dbeafe;
         }
 
         .dark .client-hub-card--profile {
-            background: rgba(4, 120, 87, .42);
-            border-color: rgba(52, 211, 153, .35);
-            color: #a7f3d0;
+            background: rgba(75, 85, 99, .4);
+            border-color: rgba(209, 213, 219, .3);
+            color: #f3f4f6;
         }
 
         .dark .client-hub-card--survey {
-            background: rgba(154, 52, 18, .42);
-            border-color: rgba(251, 146, 60, .35);
-            color: #fdba74;
+            background: rgba(51, 65, 85, .45);
+            border-color: rgba(148, 163, 184, .35);
+            color: #e2e8f0;
         }
 
         .dark .client-hub-card--employees {
-            background: rgba(91, 33, 182, .42);
-            border-color: rgba(167, 139, 250, .35);
-            color: #ddd6fe;
+            background: rgba(71, 85, 105, .4);
+            border-color: rgba(148, 163, 184, .3);
+            color: #e2e8f0;
         }
 
         .dark .client-hub-card--calls {
-            background: rgba(37, 99, 235, .42);
-            border-color: rgba(147, 197, 253, .35);
-            color: #bfdbfe;
+            background: rgba(30, 58, 138, .42);
+            border-color: rgba(126, 160, 201, .4);
+            color: #dbeafe;
         }
     </style>
 

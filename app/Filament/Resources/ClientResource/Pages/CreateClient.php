@@ -96,6 +96,10 @@ class CreateClient extends CreateRecord
         $data['is_active'] = false;
         $data['created_by'] = auth()->id();
 
+        if (array_key_exists('contracted_duration', $data) && $data['contracted_duration'] !== 'custom') {
+            $data['contracted_end_date'] = null;
+        }
+
         unset(
             $data['admin_email'],
             $data['admin_name'],

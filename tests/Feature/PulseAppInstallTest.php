@@ -40,7 +40,8 @@ class PulseAppInstallTest extends TestCase
             ->assertSee('/pulse/manifest.webmanifest', false)
             ->assertSee('Tu reputación se construye cada día.', false)
             ->assertSee('>Acceder<', false)
-            ->assertSee('/admin/login', false)
+            ->assertSee('/login', false)
+            ->assertDontSee('/admin/login', false)
             ->assertDontSee('>Descargar<', false);
 
         $this->get('/pulse')

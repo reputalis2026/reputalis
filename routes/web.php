@@ -22,6 +22,29 @@ Route::get('/', function () {
     return view('landing');
 });
 
+Route::get('/descargar', function (Request $request) {
+    $user = $request->user();
+
+    if ($user?->isSuperAdmin() || $user?->isDistributor()) {
+        return redirect()->to(\App\Filament\Resources\ClientResource::getUrl('index'));
+    }
+
+    if ($user?->isClientOwner()) {
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/login');
+    }
+
+    if ($request->session()->pull('client_download_once') !== true) {
+        return redirect('/login');
+    }
+
+    return response(view('client-download'))
+        ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
+})->middleware(['web', 'pulse.nocache'])->name('client.download');
+
 $pulseInstallAssets = [
     EncryptCookies::class,
     AddQueuedCookiesToResponse::class,
@@ -93,7 +116,17 @@ Route::get('/admin/language/{locale}', function (Request $request, string $local
  * Livewire (p. ej. sin JS), el navegador hace POST aquí. Esta ruta evita
  * "Method Not Allowed" y procesa el login.
  */
-Route::post('/admin/login', function (Request $request) {
+Route::get('/login', \App\Filament\Pages\Auth\Login::class)
+    ->middleware([
+        'panel:admin',
+        \App\Http\SetPanelLocale::class,
+        \Filament\Http\Middleware\AuthenticateSession::class,
+        \Filament\Http\Middleware\DisableBladeIconComponents::class,
+        \Filament\Http\Middleware\DispatchServingFilamentEvent::class,
+    ])
+    ->name('login');
+
+$submitPanelLogin = function (Request $request) {
     // Filament envía el formulario con statePath 'data' → data[email], data[password], data[remember]
     $email = $request->input('data.email') ?? $request->input('email');
     $password = $request->input('data.password') ?? $request->input('password');
@@ -116,7 +149,7 @@ Route::post('/admin/login', function (Request $request) {
     $decaySeconds = 60;
 
     if (RateLimiter::tooManyAttempts($rateKey, $maxAttempts)) {
-        return redirect()->route('filament.admin.auth.login')
+        return redirect('/login')
             ->withInput($request->only('email', 'data'))
             ->withErrors(['email' => __('filament-panels::pages/auth/login.messages.failed')]);
     }
@@ -124,9 +157,20 @@ Route::post('/admin/login', function (Request $request) {
     $user = User::findByIdentifier($validated['email']);
     if (! $user || ! Hash::check($validated['password'], $user->password)) {
         RateLimiter::hit($rateKey, $decaySeconds);
-        return redirect()->route('filament.admin.auth.login')
+        return redirect('/login')
             ->withInput($request->only('email', 'data'))
             ->withErrors(['email' => __('filament-panels::pages/auth/login.messages.failed')]);
+    }
+
+    if ($user->isClientOwner()) {
+        RateLimiter::clear($rateKey);
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        $request->session()->put('client_download_once', true);
+        $request->session()->save();
+
+        return redirect()->route('client.download');
     }
 
     if (! $user->canAccessPanel(Filament::getPanel('admin'))) {
@@ -136,13 +180,11 @@ Route::post('/admin/login', function (Request $request) {
         $isInactiveDistributor = $user->role === User::ROLE_DISTRIBUIDOR
             && (! $ownedClient || ! $ownedClient->is_active);
 
-        $errorMessage = $user->isClientOwner()
-            ? __('panel.auth.web_client_use_app')
-            : ($isInactiveDistributor
-                ? __('panel.auth.inactive_user')
-                : __('filament-panels::pages/auth/login.messages.failed'));
+        $errorMessage = $isInactiveDistributor
+            ? __('panel.auth.inactive_user')
+            : __('filament-panels::pages/auth/login.messages.failed');
 
-        return redirect()->route('filament.admin.auth.login')
+        return redirect('/login')
             ->withInput($request->only('email', 'data'))
             ->withErrors(['email' => $errorMessage]);
     }
@@ -154,4 +196,7 @@ Route::post('/admin/login', function (Request $request) {
     $request->session()->save();
 
     return redirect()->intended('/admin');
-})->middleware(['web'])->name('filament.admin.auth.login.post');
+};
+
+Route::post('/login', $submitPanelLogin)->middleware(['web'])->name('login.post');
+Route::post('/admin/login', $submitPanelLogin)->middleware(['web'])->name('filament.admin.auth.login.post');

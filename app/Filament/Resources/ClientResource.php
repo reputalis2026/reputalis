@@ -308,20 +308,38 @@ class ClientResource extends Resource
                     ->icon('heroicon-o-calendar-days')
                     ->description(__('client.descriptions.status_validity'))
                     ->schema([
+                        Forms\Components\Placeholder::make('contracted_summary')
+                            ->label(__('client.form.contracted_duration'))
+                            ->content(fn (?Client $record): string => $record?->contractedDurationLabel()
+                                ?? (string) __('client.form.contracted_duration_missing'))
+                            ->visible(fn (?Client $record): bool => $record !== null && $record->is_active !== true),
                         Forms\Components\Toggle::make('is_active')
                             ->label(__('client.form.active'))
                             ->default(false)
                             ->live()
                             ->disabled(fn () => ! auth()->user()?->isSuperAdmin())
                             ->helperText(__('client.form.active_help'))
-                            ->afterStateUpdated(function ($state, $set, $get): void {
-                                if ($state) {
-                                    $set('activation_duration', 12);
-                                    $base = $get('fecha_inicio_alta');
-                                    if ($base) {
-                                        $set('fecha_fin', \Carbon\Carbon::parse($base)->addMonths(12)->toDateString());
-                                    }
+                            ->afterStateUpdated(function ($state, $set, $get, $livewire): void {
+                                if (! $state) {
+                                    return;
                                 }
+
+                                $record = $livewire->getRecord();
+                                $duration = $record?->contracted_duration ?: 12;
+
+                                if ($duration === 'custom') {
+                                    $set('activation_duration', 'custom');
+                                    if ($record?->contracted_end_date) {
+                                        $set('fecha_fin', $record->contracted_end_date->toDateString());
+                                    }
+
+                                    return;
+                                }
+
+                                $months = (int) $duration;
+                                $set('activation_duration', $months);
+                                $base = $livewire->expirationBaseDate();
+                                $set('fecha_fin', $base->copy()->addMonths($months)->toDateString());
                             }),
                         Forms\Components\Select::make('activation_duration')
                             ->label(__('client.form.activation_duration'))
@@ -337,20 +355,18 @@ class ClientResource extends Resource
                             ->live()
                             ->dehydrated(false)
                             ->required(fn ($get) => (bool) $get('is_active'))
-                            ->helperText(__('client.form.activation_duration_help'))
-                            ->afterStateUpdated(function ($state, $set, $get): void {
-                                if (is_numeric($state)) {
-                                    $base = $get('fecha_inicio_alta');
-                                    if ($base) {
-                                        $set('fecha_fin', \Carbon\Carbon::parse($base)->addMonths((int) $state)->toDateString());
-                                    }
+                            ->afterStateUpdated(function ($state, $set, $livewire): void {
+                                if (! is_numeric($state)) {
+                                    return;
                                 }
+
+                                $base = $livewire->expirationBaseDate();
+                                $set('fecha_fin', $base->copy()->addMonths((int) $state)->toDateString());
                             })
                             ->visible(fn ($get) => (bool) $get('is_active')),
                         Forms\Components\DatePicker::make('fecha_fin')
                             ->label(__('client.form.end_date'))
                             ->displayFormat('d/m/Y')
-                            ->helperText(__('client.form.end_date_help'))
                             ->required(fn ($get) => (bool) $get('is_active'))
                             ->disabled(fn ($get) => $get('activation_duration') !== 'custom')
                             ->visible(fn ($get) => (bool) $get('is_active')),
@@ -358,6 +374,42 @@ class ClientResource extends Resource
                     ->visible(fn ($livewire) => $livewire instanceof \App\Filament\Resources\ClientResource\Pages\EditClient
                         && auth()->user()?->isSuperAdmin()
                     )
+                    ->columns(1),
+                Forms\Components\Section::make(__('client.sections.contracted_duration'))
+                    ->description(__('client.descriptions.contracted_duration'))
+                    ->schema([
+                        Forms\Components\Select::make('contracted_duration')
+                            ->label(__('client.form.contracted_duration'))
+                            ->options([
+                                '6' => __('client.form.months.6'),
+                                '12' => __('client.form.months.12'),
+                                '18' => __('client.form.months.18'),
+                                '24' => __('client.form.months.24'),
+                                '36' => __('client.form.months.36'),
+                                'custom' => __('client.form.custom_date'),
+                            ])
+                            ->default('12')
+                            ->live()
+                            ->required()
+                            ->native(false),
+                        Forms\Components\DatePicker::make('contracted_end_date')
+                            ->label(__('client.form.end_date'))
+                            ->displayFormat('d/m/Y')
+                            ->required(fn ($get): bool => $get('contracted_duration') === 'custom')
+                            ->visible(fn ($get): bool => $get('contracted_duration') === 'custom'),
+                    ])
+                    ->visible(function ($livewire): bool {
+                        if (auth()->user()?->isDistributor() !== true) {
+                            return false;
+                        }
+
+                        if ($livewire instanceof \App\Filament\Resources\ClientResource\Pages\CreateClient) {
+                            return true;
+                        }
+
+                        return $livewire instanceof \App\Filament\Resources\ClientResource\Pages\EditClient
+                            && $livewire->getRecord()->is_active !== true;
+                    })
                     ->columns(1),
             ]);
     }
@@ -386,7 +438,7 @@ class ClientResource extends Resource
                     ->schema([
                         TextEntry::make('code')->label(__('common.fields.code')),
                         TextEntry::make('fecha_inicio_alta')->label(__('client.form.start_date'))->date('d/m/Y')->placeholder(__('common.placeholders.empty')),
-                        TextEntry::make('fecha_fin')->label(__('client.form.end_date'))->date('d/m/Y')->placeholder(__('common.placeholders.empty'))->visible(fn () => auth()->user()?->isSuperAdmin()),
+                        TextEntry::make('fecha_fin')->label(__('client.form.end_date'))->date('d/m/Y')->placeholder(__('common.placeholders.empty'))->visible(fn () => auth()->user()?->isSuperAdmin() || auth()->user()?->isDistributor()),
                         TextEntry::make('nif')->label(__('client.form.nif'))->placeholder(__('common.placeholders.empty')),
                         TextEntry::make('razon_social')->label(__('client.form.social_name'))->placeholder(__('common.placeholders.empty')),
                         TextEntry::make('namecommercial')->label(__('client.form.commercial_name')),

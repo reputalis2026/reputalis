@@ -21,14 +21,18 @@ class Login extends BaseLogin
         if (Filament::auth()->check()) {
             $user = Filament::auth()->user();
 
-            if ($user instanceof FilamentUser && $user->canAccessPanel(Filament::getCurrentPanel())) {
+            if ($user instanceof User && $user->isClientOwner()) {
+                Filament::auth()->logout();
+                session()->invalidate();
+                session()->regenerateToken();
+            } elseif ($user instanceof FilamentUser && $user->canAccessPanel(Filament::getCurrentPanel())) {
                 static::forgetForbiddenIntendedUrl($user);
                 redirect()->intended(Filament::getUrl());
 
                 return;
+            } else {
+                session()->forget('url.intended');
             }
-
-            session()->forget('url.intended');
         }
 
         $this->form->fill();
@@ -61,9 +65,15 @@ class Login extends BaseLogin
         }
 
         if ($user->isClientOwner()) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'data.email' => __('panel.auth.web_client_use_app'),
+            Filament::auth()->logout();
+            session()->invalidate();
+            session()->regenerateToken();
+            session([
+                'client_download_once' => true,
+                'url.intended' => route('client.download'),
             ]);
+
+            return app(LoginResponse::class);
         }
 
         Filament::auth()->login($user, (bool) ($data['remember'] ?? false));

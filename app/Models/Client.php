@@ -45,6 +45,8 @@ class Client extends Model
         'is_active',
         'fecha_inicio_alta',
         'fecha_fin',
+        'contracted_duration',
+        'contracted_end_date',
         'logo',
         'google_place_id',
         'google_id',
@@ -72,9 +74,24 @@ class Client extends Model
             'is_active' => 'boolean',
             'fecha_inicio_alta' => 'date',
             'fecha_fin' => 'date',
+            'contracted_end_date' => 'date',
             'last_call_at' => 'datetime',
             'next_call_at' => 'datetime',
         ];
+    }
+
+    public function contractedDurationLabel(): string
+    {
+        if ($this->contracted_duration === 'custom') {
+            return $this->contracted_end_date?->format('d/m/Y')
+                ?? (string) __('client.form.contracted_duration_missing');
+        }
+
+        if (is_numeric($this->contracted_duration)) {
+            return (string) __('client.form.months.'.$this->contracted_duration);
+        }
+
+        return (string) __('client.form.contracted_duration_missing');
     }
 
     /**

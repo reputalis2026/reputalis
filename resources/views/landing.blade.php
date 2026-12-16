@@ -66,7 +66,7 @@
         <img src="{{ asset('img/pulse-wordmark.png') }}" alt="Reputalis" width="240" height="44">
         <span class="rule"></span>
         <p>Tu reputación se construye cada día.</p>
-        <a href="{{ url('/admin/login') }}">Acceder</a>
+        <a href="{{ url('/login') }}">Acceder</a>
     </main>
 </body>
 </html>

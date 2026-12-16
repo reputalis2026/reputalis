@@ -100,6 +100,8 @@ class PuntosDeMejora extends Page
             'title_pt' => $config?->title_pt ?? $defaultTitles['pt'],
             'title_en' => $config?->title_en ?? $defaultTitles['en'],
             'display_mode' => ClientImprovementConfig::normalizeDisplayMode($config?->display_mode),
+            'device_survey_limit' => $config?->deviceSurveyLimit() ?? ClientImprovementConfig::DEFAULT_DEVICE_SURVEY_LIMIT,
+            'unlimited_device_surveys' => $config?->deviceSurveysAreUnlimited() ?? false,
             'positive_scores' => $config?->positiveScores() ?? ClientImprovementConfig::defaultPositiveScores(),
             'options' => $options->map(fn ($o) => [
                 'id' => (string) $o->id,
@@ -167,11 +169,29 @@ class PuntosDeMejora extends Page
 
         return $form
             ->schema([
-                \Filament\Forms\Components\Section::make(__('client.menu.survey'))
-                    ->description($readOnly
-                        ? __('client.survey.read_only_description')
-                        : __('client.survey.edit_description'))
+                \Filament\Forms\Components\Section::make()
                     ->schema([
+                        \Filament\Forms\Components\Select::make('device_survey_limit')
+                            ->label(__('client.survey.device_limit'))
+                            ->options([
+                                1 => '1',
+                                2 => '2',
+                                3 => '3',
+                                4 => '4',
+                                5 => '5',
+                            ])
+                            ->native(false)
+                            ->required()
+                            ->default(ClientImprovementConfig::DEFAULT_DEVICE_SURVEY_LIMIT)
+                            ->helperText(__('client.survey.device_limit_help'))
+                            ->disabled(fn (\Filament\Forms\Get $get): bool => $readOnly || (bool) $get('unlimited_device_surveys'))
+                            ->dehydrated(),
+                        \Filament\Forms\Components\Toggle::make('unlimited_device_surveys')
+                            ->label(__('client.survey.unlimited'))
+                            ->helperText(__('client.survey.unlimited_help'))
+                            ->live()
+                            ->visible(fn (): bool => auth()->user()?->isSuperAdmin() === true)
+                            ->dehydrated(fn (): bool => auth()->user()?->isSuperAdmin() === true),
                         \Filament\Forms\Components\Radio::make('display_mode')
                             ->label(__('client.survey.display_mode_form'))
                             ->options([
@@ -296,6 +316,10 @@ class PuntosDeMejora extends Page
         $defaultLocale = ClientImprovementConfig::normalizeDefaultLocale($data['default_locale'] ?? null);
         $displayMode = ClientImprovementConfig::normalizeDisplayMode($data['display_mode'] ?? null);
         $positiveScores = ClientImprovementConfig::normalizePositiveScores($data['positive_scores'] ?? []);
+        $deviceSurveyLimit = ClientImprovementConfig::normalizeDeviceSurveyLimit($data['device_survey_limit'] ?? null);
+        $persistUnlimited = auth()->user()?->isSuperAdmin() === true
+            && array_key_exists('unlimited_device_surveys', $data);
+        $unlimited = (bool) ($data['unlimited_device_surveys'] ?? false);
         $optionsData = $data['options'] ?? [];
         $surveyQuestionTexts = $this->trimLocalizedState($data, 'survey_question_text');
         $titles = $this->trimLocalizedState($data, 'title');
@@ -341,7 +365,7 @@ class PuntosDeMejora extends Page
             }
         }
 
-        DB::transaction(function () use ($client, $defaultLocale, $surveyQuestionTexts, $titles, $displayMode, $positiveScores, $labels): void {
+        DB::transaction(function () use ($client, $defaultLocale, $surveyQuestionTexts, $titles, $displayMode, $positiveScores, $deviceSurveyLimit, $persistUnlimited, $unlimited, $labels): void {
             $config = ClientImprovementConfig::firstOrNew(['client_id' => $client->id]);
             if (! $config->exists) {
                 $config->id = (string) Str::uuid();
@@ -357,7 +381,13 @@ class PuntosDeMejora extends Page
             $config->title_en = $titles['en'];
             $config->display_mode = $displayMode;
             $config->positive_scores = $positiveScores;
+            $config->device_survey_limit = $deviceSurveyLimit;
             $config->save();
+
+            if ($persistUnlimited) {
+                $config->device_surveys_unlimited = $unlimited;
+                $config->save();
+            }
 
             $configId = $config->getKey();
             $keptOptionIds = collect($labels)
@@ -432,7 +462,7 @@ class PuntosDeMejora extends Page
     /**
      * Datos para la vista de solo lectura (rol cliente): textos traducidos y lista de respuestas.
      *
-     * @return array{default_locale: string, positive_scores: array<int, int>, positive_scores_label: string, survey_questions: array<string, string>, titles: array<string, string>, display_mode_label: string, options: array<int, array<string, string>>}
+     * @return array{default_locale: string, positive_scores: array<int, int>, positive_scores_label: string, device_limit_label: string, survey_questions: array<string, string>, titles: array<string, string>, display_mode_label: string, options: array<int, array<string, string>>}
      */
     public function getPuntosReadOnlyData(): array
     {
@@ -447,6 +477,7 @@ class PuntosDeMejora extends Page
             'default_locale' => ClientImprovementConfig::normalizeDefaultLocale($config?->default_locale),
             'positive_scores' => $config?->positiveScores() ?? ClientImprovementConfig::defaultPositiveScores(),
             'positive_scores_label' => implode(', ', $config?->positiveScores() ?? ClientImprovementConfig::defaultPositiveScores()),
+            'device_limit_label' => ClientImprovementConfig::deviceLimitLabel($config),
             'survey_questions' => [
                 'es' => $config?->survey_question_text_es ?: $defaultQuestions['es'],
                 'pt' => $config?->survey_question_text_pt ?: $defaultQuestions['pt'],

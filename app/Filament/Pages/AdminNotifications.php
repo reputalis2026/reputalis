@@ -2,11 +2,10 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Resources\ClientResource;
 use App\Models\PanelMessage;
 use App\Models\PanelMessageRecipient;
 use Filament\Pages\Page;
-use Filament\Tables\Actions\Action;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
@@ -55,8 +54,12 @@ class AdminNotifications extends Page implements HasTable
     protected function getTableQuery(): Builder
     {
         return PanelMessageRecipient::query()
-            ->where('user_id', auth()->id())
-            ->with(['panelMessage.client', 'panelMessage.sender'])
+            ->where('panel_message_recipients.user_id', auth()->id())
+            ->whereHas('panelMessage', function (Builder $query): void {
+                $query->where('type', PanelMessage::TYPE_CLIENT_PENDING_ACTIVATION)
+                    ->whereHas('client', fn (Builder $client): Builder => $client->where('is_active', false));
+            })
+            ->with(['panelMessage.client', 'panelMessage.sender.ownedClient'])
             ->join('panel_messages', 'panel_message_recipients.panel_message_id', '=', 'panel_messages.id')
             ->orderByDesc('panel_messages.created_at')
             ->select('panel_message_recipients.*');
@@ -71,49 +74,31 @@ class AdminNotifications extends Page implements HasTable
                     ->label(__('common.fields.date'))
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
-                TextColumn::make('panelMessage.type')
-                    ->label(__('common.fields.type'))
-                    ->formatStateUsing(fn (?string $state) => $state ? self::typeLabel($state) : __('common.placeholders.empty')),
                 TextColumn::make('panelMessage.client.namecommercial')
                     ->label(__('common.fields.client'))
                     ->placeholder(__('common.placeholders.empty')),
                 TextColumn::make('panelMessage.sender.fullname')
-                    ->label(__('panel.notifications.sender'))
-                    ->formatStateUsing(fn ($state, PanelMessageRecipient $record) => $record->panelMessage?->sender?->getFilamentName() ?? __('common.placeholders.empty'))
-                    ->placeholder(__('common.placeholders.empty')),
-                IconColumn::make('read_at')
-                    ->label(__('panel.notifications.read'))
-                    ->boolean()
-                    ->trueIcon('heroicon-o-check-circle')
-                    ->falseIcon('heroicon-o-x-circle')
-                    ->trueColor('success')
-                    ->falseColor('gray'),
-            ])
-            ->actions([
-                Action::make('ver')
-                    ->label(__('common.actions.view'))
-                    ->modalHeading(fn (PanelMessageRecipient $record) => $record->panelMessage?->title ?? __('panel.notifications.message'))
-                    ->modalContent(fn (PanelMessageRecipient $record) => view('filament.pages.partials.message-modal', [
-                        'recipient' => $record,
-                        'message' => $record->panelMessage,
-                    ]))
-                    ->modalSubmitAction(false)
-                    ->modalCancelActionLabel(__('common.actions.close'))
-                    ->action(function (PanelMessageRecipient $record): void {
-                        $record->markAsRead();
+                    ->label(__('client.actions.distributor'))
+                    ->formatStateUsing(function ($state, PanelMessageRecipient $record): string {
+                        $sender = $record->panelMessage?->sender;
+                        if (! $sender || ! $sender->isDistributor()) {
+                            return (string) __('client.actions.distributor_none');
+                        }
+
+                        return $sender->ownedClient?->namecommercial ?: ($sender->fullname ?: $sender->email);
                     }),
             ])
+            ->recordUrl(function (PanelMessageRecipient $record): ?string {
+                $clientId = $record->panelMessage?->client_id;
+
+                return $clientId
+                    ? ClientResource::getUrl('edit', ['record' => $clientId])
+                    : null;
+            })
+            ->actions([])
+            ->recordAction(null)
             ->emptyStateHeading(__('panel.notifications.empty_heading'))
             ->emptyStateDescription(__('panel.notifications.empty_description'))
             ->emptyStateIcon('heroicon-o-bell');
-    }
-
-    public static function typeLabel(string $type): string
-    {
-        return match ($type) {
-            PanelMessage::TYPE_CLIENT_PENDING_ACTIVATION => __('panel.notifications.types.client_pending_activation'),
-            PanelMessage::TYPE_CLIENT_ACTIVATED => __('panel.notifications.types.client_activated'),
-            default => $type,
-        };
     }
 }

@@ -60,6 +60,10 @@ class PanelMessageService
         }
 
         $clientName = $client->namecommercial ?: $client->code;
+        $endDate = $client->fecha_fin?->format('d/m/Y');
+        $body = $endDate
+            ? "El superadmin ha activado el cliente {$clientName}. La fecha de fin es {$endDate}."
+            : "El superadmin ha activado el cliente {$clientName}.";
 
         $messageId = (string) Str::uuid();
         $message = PanelMessage::create([
@@ -68,7 +72,7 @@ class PanelMessageService
             'sender_user_id' => null,
             'client_id' => $client->id,
             'title' => 'Cliente activado',
-            'body' => "El superadmin ha activado el cliente {$clientName}.",
+            'body' => $body,
         ]);
 
         PanelMessageRecipient::create([

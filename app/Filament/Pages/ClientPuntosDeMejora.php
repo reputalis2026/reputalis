@@ -65,7 +65,7 @@ class ClientPuntosDeMejora extends Page
     /**
      * Datos para la vista de solo lectura del cliente.
      *
-     * @return array{default_locale: string, positive_scores_label: string, survey_questions: array<string, string>, titles: array<string, string>, display_mode_label: string, options: array<int, array<string, string>>}
+     * @return array{default_locale: string, positive_scores_label: string, device_limit_label: string, survey_questions: array<string, string>, titles: array<string, string>, display_mode_label: string, options: array<int, array<string, string>>}
      */
     public function getSurveyReadOnlyData(): array
     {
@@ -81,6 +81,7 @@ class ClientPuntosDeMejora extends Page
         return [
             'default_locale' => ClientImprovementConfig::normalizeDefaultLocale($config?->default_locale),
             'positive_scores_label' => implode(', ', $positiveScores),
+            'device_limit_label' => ClientImprovementConfig::deviceLimitLabel($config),
             'survey_questions' => [
                 'es' => $config?->survey_question_text_es ?: $defaultQuestions['es'],
                 'pt' => $config?->survey_question_text_pt ?: $defaultQuestions['pt'],

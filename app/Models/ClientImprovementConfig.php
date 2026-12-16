@@ -18,6 +18,8 @@ class ClientImprovementConfig extends Model
 
     public const DEFAULT_POSITIVE_SCORES = [4, 5];
 
+    public const DEFAULT_DEVICE_SURVEY_LIMIT = 5;
+
     public $incrementing = false;
     protected $keyType = 'string';
 
@@ -37,6 +39,8 @@ class ClientImprovementConfig extends Model
         'survey_question_text_pt',
         'survey_question_text_en',
         'positive_scores',
+        'device_survey_limit',
+        'device_surveys_unlimited',
         'google_place_id',
         'google_review_message',
         'google_review_message_es',
@@ -57,6 +61,8 @@ class ClientImprovementConfig extends Model
             'survey_question_text_pt' => 'string',
             'survey_question_text_en' => 'string',
             'positive_scores' => 'array',
+            'device_survey_limit' => 'integer',
+            'device_surveys_unlimited' => 'boolean',
             'google_place_id' => 'string',
             'google_review_message' => 'string',
             'google_review_message_es' => 'string',
@@ -250,6 +256,50 @@ class ClientImprovementConfig extends Model
         return $placeId !== null
             ? 'https://search.google.com/local/writereview?placeid=' . rawurlencode($placeId)
             : null;
+    }
+
+    public function deviceSurveyLimit(): int
+    {
+        return self::normalizeDeviceSurveyLimit($this->device_survey_limit);
+    }
+
+    public static function normalizeDeviceSurveyLimit(mixed $value): int
+    {
+        $limit = (int) $value;
+        if ($limit < 1 || $limit > 5) {
+            return self::DEFAULT_DEVICE_SURVEY_LIMIT;
+        }
+
+        return $limit;
+    }
+
+    public function deviceSurveysAreUnlimited(): bool
+    {
+        return $this->device_surveys_unlimited === true;
+    }
+
+    public static function deviceLimitLabel(?self $config): string
+    {
+        if ($config?->deviceSurveysAreUnlimited()) {
+            return (string) __('client.survey.device_limit_unlimited');
+        }
+
+        return (string) ($config?->deviceSurveyLimit() ?? self::DEFAULT_DEVICE_SURVEY_LIMIT);
+    }
+
+    public static function blocksDevice(string $clientId, mixed $deviceHash, ?self $config): bool
+    {
+        if (! filled($deviceHash) || $config?->deviceSurveysAreUnlimited()) {
+            return false;
+        }
+
+        $limit = $config?->deviceSurveyLimit() ?? self::DEFAULT_DEVICE_SURVEY_LIMIT;
+
+        return CsatSurvey::query()
+            ->where('client_id', $clientId)
+            ->where('device_hash', (string) $deviceHash)
+            ->where('created_at', '>=', now()->subHours(24))
+            ->count() >= $limit;
     }
 
     public function hasTextForLocale(?string $locale): bool

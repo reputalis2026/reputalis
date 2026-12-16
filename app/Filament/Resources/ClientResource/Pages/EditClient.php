@@ -122,7 +122,11 @@ class EditClient extends EditRecord
         }
         $originalActive = $this->originalExpirationState['is_active'] ?? false;
         $duration = $raw['activation_duration'] ?? null;
-        $fechaInicio = $raw['fecha_inicio_alta'] ?? $this->record->fecha_inicio_alta?->format('Y-m-d');
+        $originalDuration = $this->originalExpirationState['activation_duration'] ?? null;
+        if ($originalActive && is_numeric($duration) && is_numeric($originalDuration) && (int) $duration === (int) $originalDuration) {
+            return false;
+        }
+        $fechaInicio = $this->expirationBaseDate()->toDateString();
         $fechaFinRaw = $raw['fecha_fin'] ?? null;
         $effectiveFechaFin = $this->effectiveFechaFin($duration, $fechaInicio, $fechaFinRaw);
         $originalFechaFin = $this->originalExpirationState['fecha_fin'] ?? null;
@@ -130,6 +134,27 @@ class EditClient extends EditRecord
             return true;
         }
         return $effectiveFechaFin !== $originalFechaFin;
+    }
+
+    /**
+     * Día desde el que se cuentan los meses.
+     * Al activar, es hoy: los días que el cliente estuvo esperando se suman a la fecha de fin.
+     * Si ya estaba activo, se conserva el día en que se activó.
+     */
+    public function expirationBaseDate(): Carbon
+    {
+        if ($this->record->is_active !== true) {
+            return Carbon::today();
+        }
+
+        $original = $this->originalExpirationState['activation_duration'] ?? null;
+        if (is_numeric($original) && $this->record->fecha_fin) {
+            return $this->record->fecha_fin->copy()->subMonths((int) $original);
+        }
+
+        return $this->record->fecha_inicio_alta
+            ? Carbon::parse($this->record->fecha_inicio_alta)
+            : Carbon::today();
     }
 
     /**
@@ -176,17 +201,28 @@ class EditClient extends EditRecord
             $data['fecha_inicio_alta'] = $this->record->fecha_inicio_alta;
         }
 
-        // Si se eligió una duración en meses, calcular fecha_fin desde fecha_inicio_alta
+        // Los meses se cuentan desde el día de la activación, no desde la fecha de alta.
         $raw = $this->form->getRawState();
         $raw = is_array($raw) ? $raw : (is_object($raw) && method_exists($raw, 'toArray') ? $raw->toArray() : []);
         $duration = $raw['activation_duration'] ?? $data['activation_duration'] ?? null;
-        if (is_numeric($duration)) {
-            $base = $data['fecha_inicio_alta'] ?? $this->record->fecha_inicio_alta;
-            if ($base) {
-                $data['fecha_fin'] = \Carbon\Carbon::parse($base)->addMonths((int) $duration)->toDateString();
+        $willBeActive = (bool) ($data['is_active'] ?? false);
+        if (is_numeric($duration) && $willBeActive) {
+            $originalDuration = $this->originalExpirationState['activation_duration'] ?? null;
+            $sameDuration = $this->record->is_active === true
+                && is_numeric($originalDuration)
+                && (int) $duration === (int) $originalDuration;
+
+            if ($sameDuration && $this->record->fecha_fin) {
+                $data['fecha_fin'] = $this->record->fecha_fin->toDateString();
+            } else {
+                $data['fecha_fin'] = $this->expirationBaseDate()->copy()->addMonths((int) $duration)->toDateString();
             }
         }
         unset($data['activation_duration']);
+
+        if (array_key_exists('contracted_duration', $data) && $data['contracted_duration'] !== 'custom') {
+            $data['contracted_end_date'] = null;
+        }
 
         if ($this->record->owner) {
             $owner = $this->record->owner;

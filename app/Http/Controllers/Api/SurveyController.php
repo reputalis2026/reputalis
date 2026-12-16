@@ -86,20 +86,15 @@ class SurveyController extends Controller
         }
 
         $deviceHash = $request->input('device_hash');
-        if (filled($deviceHash)) {
-            $countLast24h = CsatSurvey::where('client_id', $client->id)
-                ->where('device_hash', $deviceHash)
-                ->where('created_at', '>=', now()->subHours(24))
-                ->count();
-            if ($countLast24h >= 10) {
-                Log::info('Survey rate limit by device', [
-                    'client_id' => $client->id,
-                    'device_hash' => substr($deviceHash, 0, 8),
-                ]);
-                return response()->json([
-                    'message' => 'Demasiadas encuestas desde este dispositivo. Intente de nuevo más tarde.',
-                ], 429);
-            }
+        if (ClientImprovementConfig::blocksDevice((string) $client->id, $deviceHash, $client->improvementConfig)) {
+            Log::info('Survey rate limit by device', [
+                'client_id' => $client->id,
+                'device_hash' => substr((string) $deviceHash, 0, 8),
+            ]);
+
+            return response()->json([
+                'message' => 'Demasiadas encuestas desde este dispositivo. Intente de nuevo más tarde.',
+            ], 429);
         }
 
         $survey = CsatSurvey::create([

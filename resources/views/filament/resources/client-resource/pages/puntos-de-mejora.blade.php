@@ -29,6 +29,12 @@
             </p>
             <div class="space-y-4">
                 <div>
+                    <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('client.survey.device_limit') }}</p>
+                    <p class="mt-1 text-base font-medium text-gray-950 dark:text-white">
+                        {{ $readOnly['device_limit_label'] }}
+                    </p>
+                </div>
+                <div>
                     <p class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('client.survey.default_locale') }}</p>
                     <p class="mt-1 text-base font-medium text-gray-950 dark:text-white">
                         {{ strtoupper($readOnly['default_locale']) }}

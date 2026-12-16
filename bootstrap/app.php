@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // Excluir el POST de login del panel y PWA para evitar 419 (token expirado/inválido en el formulario)
         $middleware->validateCsrfTokens(except: [
+            'login',
             'admin/login',
             'pulse/login',
         ]);
@@ -23,7 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return '/pulse';
             }
 
-            return '/admin/login';
+            return '/login';
         });
         $middleware->alias([
             'pulse.nocache' => \App\Http\Middleware\PreventPulsePageCache::class,
