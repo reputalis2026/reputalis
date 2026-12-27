@@ -6,6 +6,7 @@ use App\Models\Client;
 use App\Models\ClientExternalReputationSnapshot;
 use App\Models\SectorListing;
 use App\Models\SectorPlace;
+use App\Support\ExternalReputation\RatingProjection;
 use App\Support\Pulse\PulseFormat;
 use Illuminate\Support\Collection;
 
@@ -30,10 +31,11 @@ class SectorListingComparison
         $scopes = [
             $this->dashboardScope(
                 'postal',
-                $this->postalTitle($context['postals']),
+                $this->postalTitle($context['ids'], $context['postals']),
                 __('client.dashboard.sector.kpi_average'),
                 $postal,
                 $this->evolution($context, $context['postals'], false),
+                $this->projection($client, $postal),
             ),
         ];
 
@@ -44,6 +46,7 @@ class SectorListingComparison
                 __('client.dashboard.sector.kpi_average_province'),
                 $province,
                 $this->evolution($context, $context['postals'], true),
+                null,
             );
         }
 
@@ -72,6 +75,7 @@ class SectorListingComparison
         $analyzed = count($ranked);
         $average = $analyzed > 0 ? round(collect($ranked)->avg('rating'), 2) : 0.0;
         $yourRating = (float) ($you['rating'] ?? 0);
+        $projection = $this->projection($client, $ranked);
         $evolution = $this->pulseEvolution($this->evolution($context, $context['postals'], false));
         $province = $this->provinceRanked($context['ids'], $context['prefix'], $context['you_key'], $context['fallback']);
         $territories = [];
@@ -109,8 +113,8 @@ class SectorListingComparison
             'your_rating' => $yourRating,
             'your_reviews' => (int) ($you['reviews'] ?? 0),
             'average' => $average,
-            'projection_stars' => 0,
-            'projection_position' => 0,
+            'projection_stars' => (int) ($projection['five_stars'] ?? 0),
+            'projection_position' => (int) ($projection['target_position'] ?? 0),
             'histogram' => $this->pulseHistogram($ranked, $yourRating),
             'average_left' => $this->axisPercent($average),
             'you_left' => $this->axisPercent($yourRating),
@@ -316,7 +320,7 @@ class SectorListingComparison
      * @param  list<array{label: string, position: int}>  $evolution
      * @return array<string, mixed>
      */
-    private function dashboardScope(string $key, string $title, string $averageLabel, array $ranked, array $evolution): array
+    private function dashboardScope(string $key, string $title, string $averageLabel, array $ranked, array $evolution, ?array $projection = null): array
     {
         $you = collect($ranked)->firstWhere('is_you', true);
         $position = (int) ($you['position'] ?? 0);
@@ -336,7 +340,7 @@ class SectorListingComparison
             'position' => $position,
             'ahead' => $position > 0 ? $position - 1 : 0,
             'behind' => $position > 0 ? $count - $position : $count,
-            'projection' => null,
+            'projection' => $projection,
             'competitors' => $ranked,
             'charts' => [
                 'scatter' => [
@@ -366,6 +370,147 @@ class SectorListingComparison
                 ],
             ],
         ];
+    }
+
+    /**
+     * Mínimo de reseñas de 5★ para subir al menos un puesto.
+     * La nota sube cuando Google pasa a la décima siguiente, igual que en reputación externa.
+     *
+     * @param  list<array{name: string, rating: float, reviews: int, is_you: bool, position: int}>  $ranked
+     * @return array{five_stars: int, target_position: int}|null
+     */
+    private function projection(Client $client, array $ranked): ?array
+    {
+        $you = collect($ranked)->firstWhere('is_you', true);
+        if ($you === null || (int) $you['position'] <= 1) {
+            return null;
+        }
+
+        $snapshot = $client->latestExternalReputationSnapshot();
+        if (! $snapshot || $snapshot->source === ClientExternalReputationSnapshot::SOURCE_SIMULATED) {
+            return null;
+        }
+
+        $stars = $snapshot->starsBreakdown();
+        if (array_sum($stars) <= 0) {
+            return null;
+        }
+
+        $position = (int) $you['position'];
+        $positionAfter = function (int $added) use ($ranked, $you, $stars): ?int {
+            $next = $stars;
+            $next[5] = (int) $next[5] + $added;
+            $displayed = $this->displayedTenth($next);
+            if ($displayed === null) {
+                return null;
+            }
+
+            return $this->positionWith($ranked, (string) $you['name'], $displayed, (int) $you['reviews'] + $added);
+        };
+
+        $upper = 1;
+        $limit = 100000;
+        while ($upper < $limit) {
+            $reached = $positionAfter($upper);
+            if ($reached !== null && $reached < $position) {
+                break;
+            }
+            $upper *= 2;
+        }
+
+        $reached = $positionAfter(min($upper, $limit));
+        if ($reached === null || $reached >= $position) {
+            return null;
+        }
+
+        $low = 1;
+        $high = min($upper, $limit);
+        while ($low < $high) {
+            $mid = intdiv($low + $high, 2);
+            $midPosition = $positionAfter($mid);
+            if ($midPosition !== null && $midPosition < $position) {
+                $high = $mid;
+            } else {
+                $low = $mid + 1;
+            }
+        }
+
+        $target = $positionAfter($low);
+        if ($target === null || $target >= $position) {
+            return null;
+        }
+
+        return [
+            'five_stars' => $low,
+            'target_position' => $target,
+        ];
+    }
+
+    /**
+     * Décima que enseña Google. 4,5 se muestra desde 4,45, no desde 4,50.
+     *
+     * @param  array{1?: int, 2?: int, 3?: int, 4?: int, 5?: int}  $stars
+     */
+    private function displayedTenth(array $stars): ?float
+    {
+        $total = (int) ($stars[1] ?? 0) + (int) ($stars[2] ?? 0) + (int) ($stars[3] ?? 0) + (int) ($stars[4] ?? 0) + (int) ($stars[5] ?? 0);
+        if ($total <= 0) {
+            return null;
+        }
+
+        $raw = (
+            1 * (int) ($stars[1] ?? 0)
+            + 2 * (int) ($stars[2] ?? 0)
+            + 3 * (int) ($stars[3] ?? 0)
+            + 4 * (int) ($stars[4] ?? 0)
+            + 5 * (int) ($stars[5] ?? 0)
+        ) / $total;
+
+        $shown = 1.0;
+        for ($step = 10; $step <= 50; $step++) {
+            $tenth = $step / 10;
+            if ($raw + 1e-9 >= RatingProjection::thresholdForDisplayed($tenth)) {
+                $shown = $tenth;
+            }
+        }
+
+        return $shown;
+    }
+
+    /**
+     * @param  list<array{name: string, rating: float, reviews: int, is_you: bool, position: int}>  $ranked
+     */
+    private function positionWith(array $ranked, string $name, float $rating, int $reviews): int
+    {
+        $rows = [];
+        foreach ($ranked as $row) {
+            if (! empty($row['is_you'])) {
+                continue;
+            }
+            $rows[] = $row;
+        }
+        $rows[] = [
+            'name' => $name,
+            'rating' => $rating,
+            'reviews' => $reviews,
+            'is_you' => true,
+        ];
+
+        usort($rows, static function (array $a, array $b): int {
+            if ($a['rating'] === $b['rating']) {
+                return $b['reviews'] <=> $a['reviews'] ?: strcmp($a['name'], $b['name']);
+            }
+
+            return $b['rating'] <=> $a['rating'];
+        });
+
+        foreach ($rows as $index => $row) {
+            if (! empty($row['is_you'])) {
+                return $index + 1;
+            }
+        }
+
+        return count($rows);
     }
 
     /**
@@ -450,10 +595,23 @@ class SectorListingComparison
     }
 
     /**
+     * @param  list<string>  $listingIds
      * @param  list<string>  $postals
      */
-    private function postalTitle(array $postals): string
+    private function postalTitle(array $listingIds, array $postals): string
     {
+        $towns = [];
+        foreach ($postals as $code) {
+            $town = $this->townForPostal($listingIds, $code);
+            if ($town !== null) {
+                $towns[$town] = $town;
+            }
+        }
+
+        if ($towns !== []) {
+            return implode(', ', array_values($towns));
+        }
+
         $shown = array_slice($postals, 0, 8);
         $title = implode(', ', $shown);
         if (count($postals) > 8) {
@@ -461,6 +619,52 @@ class SectorListingComparison
         }
 
         return __('panel.sector_listings.postal_scope', ['codes' => $title]);
+    }
+
+    /**
+     * @param  list<string>  $listingIds
+     */
+    private function townForPostal(array $listingIds, string $code): ?string
+    {
+        $counts = [];
+        $addresses = SectorPlace::query()
+            ->whereIn('listing_id', $listingIds)
+            ->where('postal_code', $code)
+            ->pluck('address');
+
+        foreach ($addresses as $address) {
+            $town = $this->townFromAddress((string) $address, $code);
+            if ($town === null) {
+                continue;
+            }
+            $counts[$town] = ($counts[$town] ?? 0) + 1;
+        }
+
+        if ($counts === []) {
+            return null;
+        }
+
+        arsort($counts);
+
+        return array_key_first($counts);
+    }
+
+    private function townFromAddress(string $address, string $code): ?string
+    {
+        if (! preg_match('/\b'.preg_quote($code, '/').'\s+([^,]+)/u', $address, $match)) {
+            return null;
+        }
+
+        $town = trim($match[1]);
+        if ($town === '' || mb_strlen($town) < 3 || preg_match('/^\d+$/', $town) === 1) {
+            return null;
+        }
+
+        if (mb_strtolower($town) === 'playa') {
+            return null;
+        }
+
+        return $town;
     }
 
     private function axisPercent(float $rating): float

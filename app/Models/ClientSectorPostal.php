@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class ClientSectorPostal extends Model
 {
@@ -17,6 +18,15 @@ class ClientSectorPostal extends Model
         'client_id',
         'postal_code',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $postal): void {
+            if (blank($postal->id)) {
+                $postal->id = (string) Str::uuid();
+            }
+        });
+    }
 
     protected function casts(): array
     {

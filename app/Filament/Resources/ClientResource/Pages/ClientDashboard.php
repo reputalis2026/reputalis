@@ -5,7 +5,12 @@ namespace App\Filament\Resources\ClientResource\Pages;
 use App\Filament\Resources\ClientResource;
 use App\Models\Client;
 use App\Models\ClientImprovementConfig;
+use App\Models\ClientSectorPostal;
 use App\Models\Employee;
+use App\Models\SectorListing;
+use App\Models\SectorPlace;
+use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\DB;
 use App\Support\ClientDashboard\InternalReputationDateRange;
 use App\Support\ClientDashboard\InternalReputationMetrics;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
@@ -53,6 +58,13 @@ class ClientDashboard extends Page
 
     public ?string $improvement_detail_date_to = null;
 
+    /** @var list<string> */
+    public array $sectorPostalCodes = [''];
+
+    public ?string $sectorPostalError = null;
+
+    public bool $sectorPostalsOpen = false;
+
     public static function getNavigationLabel(): string
     {
         return __('client.menu.dashboard');
@@ -88,6 +100,170 @@ class ClientDashboard extends Page
         if (is_string($tab) && in_array($tab, ['internal', 'sector'], true)) {
             $this->activeReputationTab = $tab;
         }
+
+        $this->loadSectorPostalCodes();
+    }
+
+    public function canEditSectorPostals(): bool
+    {
+        $user = auth()->user();
+
+        return $user !== null
+            && ($user->isSuperAdmin() || $user->isDistributor())
+            && ClientResource::canView($this->getClientRecord());
+    }
+
+    public function toggleSectorPostals(): void
+    {
+        abort_unless($this->canEditSectorPostals(), 403);
+
+        $this->sectorPostalsOpen = ! $this->sectorPostalsOpen;
+    }
+
+    public function addSectorPostalCode(): void
+    {
+        abort_unless($this->canEditSectorPostals(), 403);
+
+        $this->sectorPostalsOpen = true;
+        $this->sectorPostalCodes[] = '';
+        $this->sectorPostalError = null;
+    }
+
+    public function removeSectorPostalCode(int $index): void
+    {
+        abort_unless($this->canEditSectorPostals(), 403);
+
+        if (! array_key_exists($index, $this->sectorPostalCodes)) {
+            return;
+        }
+
+        unset($this->sectorPostalCodes[$index]);
+        $this->sectorPostalCodes = array_values($this->sectorPostalCodes);
+        if ($this->sectorPostalCodes === []) {
+            $this->sectorPostalCodes = [''];
+        }
+        $this->sectorPostalError = null;
+    }
+
+    public function saveSectorPostalCodes(): void
+    {
+        abort_unless($this->canEditSectorPostals(), 403);
+
+        $codes = [];
+        foreach ($this->sectorPostalCodes as $raw) {
+            $digits = preg_replace('/\D/', '', (string) $raw) ?? '';
+            if ($digits === '') {
+                continue;
+            }
+            if (strlen($digits) !== 5) {
+                $this->sectorPostalsOpen = true;
+                $this->sectorPostalError = __('client.dashboard.sector.postal_invalid');
+
+                return;
+            }
+            $codes[$digits] = $digits;
+        }
+
+        $codes = array_values($codes);
+        if ($codes === []) {
+            $this->sectorPostalsOpen = true;
+            $this->sectorPostalError = __('client.dashboard.sector.postal_required');
+
+            return;
+        }
+
+        $client = $this->getClientRecord();
+        if (! SectorListing::query()->where('sector', (string) $client->sector)->exists()) {
+            $this->sectorPostalsOpen = true;
+            $this->sectorPostalError = __('client.dashboard.sector.postal_no_listing', [
+                'places' => $this->sectorPlacesName($client),
+            ]);
+
+            return;
+        }
+
+        $missing = $this->postalCodesMissingFromSector($client, $codes);
+        if ($missing !== []) {
+            $this->sectorPostalsOpen = true;
+            $this->sectorPostalError = __('client.dashboard.sector.postal_missing', [
+                'place' => $this->sectorPlaceName($client),
+                'code' => $missing[0],
+            ]);
+
+            return;
+        }
+        DB::transaction(function () use ($client, $codes): void {
+            ClientSectorPostal::query()->where('client_id', $client->id)->delete();
+            foreach ($codes as $code) {
+                ClientSectorPostal::query()->create([
+                    'client_id' => $client->id,
+                    'postal_code' => $code,
+                ]);
+            }
+        });
+
+        $client->unsetRelation('sectorPostals');
+        $this->sectorPostalError = null;
+        $this->loadSectorPostalCodes();
+
+        Notification::make()
+            ->success()
+            ->title(__('client.dashboard.sector.postal_saved'))
+            ->send();
+    }
+
+    /**
+     * @param  list<string>  $codes
+     * @return list<string>
+     */
+    private function postalCodesMissingFromSector(Client $client, array $codes): array
+    {
+        $listingIds = SectorListing::query()
+            ->where('sector', (string) $client->sector)
+            ->pluck('id');
+
+        if ($listingIds->isEmpty()) {
+            return $codes;
+        }
+
+        $present = SectorPlace::query()
+            ->whereIn('listing_id', $listingIds)
+            ->whereIn('postal_code', $codes)
+            ->distinct()
+            ->pluck('postal_code')
+            ->all();
+
+        return array_values(array_diff($codes, $present));
+    }
+
+    private function sectorPlaceName(Client $client): string
+    {
+        return match ((string) $client->sector) {
+            'Gimnasio' => __('client.dashboard.sector.place_gym'),
+            'Clínica medicina estética', 'Clínicas dentales' => __('client.dashboard.sector.place_clinic'),
+            default => __('client.dashboard.sector.place_pharmacy'),
+        };
+    }
+
+    private function sectorPlacesName(Client $client): string
+    {
+        return match ((string) $client->sector) {
+            'Gimnasio' => __('client.dashboard.sector.places_gym'),
+            'Clínica medicina estética', 'Clínicas dentales' => __('client.dashboard.sector.places_clinic'),
+            default => __('client.dashboard.sector.places_pharmacy'),
+        };
+    }
+
+    private function loadSectorPostalCodes(): void
+    {
+        $codes = $this->getClientRecord()
+            ->sectorPostals()
+            ->pluck('postal_code')
+            ->map(fn ($code): string => (string) $code)
+            ->values()
+            ->all();
+
+        $this->sectorPostalCodes = $codes === [] ? [''] : $codes;
     }
 
     public function getMaxContentWidth(): MaxWidth|string|null

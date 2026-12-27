@@ -12,6 +12,44 @@
         @endif
     </div>
 
+    @if ($this->canEditSectorPostals())
+        <section class="reputalis-sector-postals">
+            <button type="button" class="reputalis-sector-postal-toggle" wire:click="toggleSectorPostals">
+                {{ $sectorPostalsOpen ? __('client.dashboard.sector.postal_collapse') : __('client.dashboard.sector.postal_expand') }}
+            </button>
+            @if ($sectorPostalsOpen)
+                <div class="reputalis-sector-postal-list">
+                    @foreach ($sectorPostalCodes as $index => $code)
+                        <label class="reputalis-sector-postal-row" wire:key="sector-postal-{{ $index }}">
+                            <span>{{ __('client.dashboard.sector.postal_label', ['n' => $index + 1]) }}</span>
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                maxlength="5"
+                                wire:model="sectorPostalCodes.{{ $index }}"
+                                autocomplete="off"
+                            >
+                            <button type="button" wire:click="removeSectorPostalCode({{ $index }})">
+                                {{ __('client.dashboard.sector.postal_remove') }}
+                            </button>
+                        </label>
+                    @endforeach
+                </div>
+                @if ($sectorPostalError)
+                    <p class="reputalis-sector-postal-error">{{ $sectorPostalError }}</p>
+                @endif
+                <div class="reputalis-sector-postal-actions">
+                    <button type="button" wire:click="addSectorPostalCode">
+                        {{ __('client.dashboard.sector.postal_add') }}
+                    </button>
+                    <button type="button" class="is-save" wire:click="saveSectorPostalCodes">
+                        {{ __('client.dashboard.sector.postal_save') }}
+                    </button>
+                </div>
+            @endif
+        </section>
+    @endif
+
     <div class="reputalis-sector-scopes">
         @foreach ($scopes as $scope)
             @php

@@ -258,6 +258,84 @@
             font-weight: 700;
         }
 
+        html.reputalis-client-panel .reputalis-sector-postals {
+            background: #fff;
+            border-radius: 1rem;
+            padding: 1rem 1.1rem 1.05rem;
+            box-shadow: 0 1px 2px rgba(6, 35, 43, .06);
+        }
+
+        html.reputalis-client-panel .reputalis-sector-postal-toggle {
+            border: 1px solid #d5e2e6;
+            background: #fff;
+            color: var(--reputalis-ink, #12353c);
+            border-radius: .65rem;
+            padding: .4rem .75rem;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        html.reputalis-client-panel .reputalis-sector-postal-list {
+            margin-top: .85rem;
+            display: flex;
+            flex-direction: column;
+            gap: .65rem;
+        }
+
+        html.reputalis-client-panel .reputalis-sector-postal-row {
+            display: grid;
+            grid-template-columns: 8.5rem minmax(0, 10rem) auto;
+            gap: .65rem;
+            align-items: center;
+        }
+
+        html.reputalis-client-panel .reputalis-sector-postal-row span {
+            color: var(--reputalis-ink, #12353c);
+            font-size: .9rem;
+            font-weight: 600;
+        }
+
+        html.reputalis-client-panel .reputalis-sector-postal-row input {
+            width: 100%;
+            border: 1px solid #d5e2e6;
+            border-radius: .65rem;
+            padding: .45rem .65rem;
+            color: var(--reputalis-ink, #12353c);
+            background: #fff;
+        }
+
+        html.reputalis-client-panel .reputalis-sector-postal-row button,
+        html.reputalis-client-panel .reputalis-sector-postal-actions button {
+            border: 1px solid #d5e2e6;
+            background: #fff;
+            color: var(--reputalis-ink, #12353c);
+            border-radius: .65rem;
+            padding: .4rem .75rem;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        html.reputalis-client-panel .reputalis-sector-postal-actions {
+            display: flex;
+            gap: .6rem;
+            margin-top: .85rem;
+        }
+
+        html.reputalis-client-panel .reputalis-sector-postal-actions .is-save {
+            background: #06232b;
+            border-color: #06232b;
+            color: #fff;
+        }
+
+        html.reputalis-client-panel .reputalis-sector-postal-error {
+            margin: .7rem 0 0;
+            color: #b42318;
+            font-size: .85rem;
+            font-weight: 600;
+        }
+
         html.reputalis-client-panel .reputalis-sector-scopes {
             display: flex;
             flex-direction: column;

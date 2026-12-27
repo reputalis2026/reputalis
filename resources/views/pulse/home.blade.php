@@ -116,6 +116,11 @@
                     <div class="sector-banner">
                         <p>Con {{ \App\Support\Pulse\PulseFormat::integer($sector['projection_stars']) }} reseñas de 5★ puedes alcanzar la <b>{{ \App\Support\Pulse\PulseFormat::ordinal($sector['projection_position'], true) }}</b> posición</p>
                     </div>
+                @elseif (empty($sector['empty']))
+                    <div class="sector-kpi">
+                        <span>Competidores analizados</span>
+                        <strong>{{ \App\Support\Pulse\PulseFormat::integer($sector['analyzed']) }}</strong>
+                    </div>
                 @endif
             </div>
         </a>
