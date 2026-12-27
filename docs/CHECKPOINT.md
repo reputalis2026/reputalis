@@ -7,7 +7,7 @@ Los matices se hablan al abordar cada tarea. Aquí solo queda apuntado y ordenad
 
 ## Cosas que decirle al cliente
 
-1. En reputación externa, al pulsar cualquier filtro cambian la nota de Google y las reseñas. El texto de arriba no cambia: sigue «Actualizado hoy» y la hora de la última actualización. Preguntar si en Ayer vale ese mismo texto.
+1. ~~En reputación externa, «Actualizado hoy» solo en los filtros que no son Ayer.~~ OK
 
 ## Orden por dificultad
 
@@ -52,7 +52,7 @@ Hecho aparte. [~~Cierre de sesión al ver el panel del cliente.~~](#sesion-panel
 36. [A8. Ver la PWA del cliente en un marco de móvil.](#a8)
 37. [~~E1. Tres cuentas demo y monitoreo de Google desde ya.~~](#e1) OK
 38. [E2. Scraping de diciembre y coste de Outscraper.](#e2)
-39. [E3. Subir el Excel en Herramientas, solo el superadmin.](#e3)
+39. [~~E3. Subir el Excel en Herramientas, solo el superadmin.~~](#e3) OK
 
 ## Primera tanda
 
@@ -416,10 +416,12 @@ La comparativa usa el sector de la cuenta y los códigos de E1. El número de re
 
 <a id="e3"></a>
 
-### E3. Subir el Excel
+### E3. Subir el Excel. OK
 
-En Herramientas adicionales, solo el superadmin, un apartado para subir el Excel.
+En Herramientas adicionales, solo el superadmin, está «Listado del sector».
 
-Al subirlo elige el sector: Farmacias, Gimnasio o Clínica medicina estética. El archivo entra en la tabla de ese sector y sustituye el listado de ese mes. El anterior se guarda para la evolución.
+Al subir el Excel elige el sector. Se guardan el nombre, la dirección, el código postal, las reseñas de Google y la nota. Cada archivo se añade: no borra los Excel ya subidos de ese sector, así se pueden juntar gimnasios de distintos sitios.
 
-El distribuidor no sube nada. La comparativa del panel, dentro del cliente, y la de la PWA leen esa misma tabla con los códigos postales de ese cliente.
+El distribuidor no sube nada. Si el sector tiene listado, la comparativa del panel y la de la PWA usan esos negocios, filtrados por los códigos de ese cliente. Si todavía no hay archivo, siguen los datos de demostración.
+
+Apollo ya tiene guardados 29670, 29601, 29602, 29600, 29603, 29604 y 29660.

@@ -49,10 +49,14 @@
                     <div class="reputalis-sector-kpi reputalis-sector-kpi--position">
                         <span class="reputalis-sector-kpi-label">{{ __('client.dashboard.sector.kpi_position') }}</span>
                         <strong class="reputalis-sector-kpi-value">
-                            {{ __('client.dashboard.sector.position_of', [
-                                'position' => $scope['position'],
-                                'total' => $scope['analyzed'],
-                            ]) }}
+                            @if ((int) ($scope['position'] ?? 0) > 0)
+                                {{ __('client.dashboard.sector.position_of', [
+                                    'position' => $scope['position'],
+                                    'total' => $scope['analyzed'],
+                                ]) }}
+                            @else
+                                —
+                            @endif
                         </strong>
                     </div>
                     <div class="reputalis-sector-kpi reputalis-sector-kpi--ahead">

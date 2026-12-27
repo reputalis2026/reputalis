@@ -28,6 +28,9 @@ class EditClient extends EditRecord
     /** Mostrar modal de confirmación al cambiar la fecha de expiración (controlado por Livewire). */
     public bool $showExpirationConfirmModal = false;
 
+    /** Mostrar modal de confirmación al activar un cliente que seguía inactivo. */
+    public bool $showActivationConfirmModal = false;
+
     public function mount(int | string $record): void
     {
         parent::mount($record);
@@ -121,9 +124,12 @@ class EditClient extends EditRecord
             return false;
         }
         $originalActive = $this->originalExpirationState['is_active'] ?? false;
+        if (! $originalActive) {
+            return $this->activationDiffersFromContracted($raw);
+        }
         $duration = $raw['activation_duration'] ?? null;
         $originalDuration = $this->originalExpirationState['activation_duration'] ?? null;
-        if ($originalActive && is_numeric($duration) && is_numeric($originalDuration) && (int) $duration === (int) $originalDuration) {
+        if (is_numeric($duration) && is_numeric($originalDuration) && (int) $duration === (int) $originalDuration) {
             return false;
         }
         $fechaInicio = $this->expirationBaseDate()->toDateString();
@@ -134,6 +140,30 @@ class EditClient extends EditRecord
             return true;
         }
         return $effectiveFechaFin !== $originalFechaFin;
+    }
+
+    /**
+     * Al activar, solo hay cambio si la duración o la fecha no son las que contrató el distribuidor.
+     *
+     * @param  array<string, mixed>  $raw
+     */
+    private function activationDiffersFromContracted(array $raw): bool
+    {
+        $contracted = $this->record->contracted_duration ?: '12';
+        $duration = $raw['activation_duration'] ?? $contracted;
+
+        if ((string) $duration !== (string) $contracted) {
+            return true;
+        }
+
+        if ($contracted !== 'custom') {
+            return false;
+        }
+
+        $expected = $this->record->contracted_end_date?->toDateString();
+        $actual = $this->normalizeFechaFinForComparison($raw['fecha_fin'] ?? null);
+
+        return $actual !== $expected;
     }
 
     /**
@@ -284,14 +314,7 @@ class EditClient extends EditRecord
     {
         return Action::make('save')
             ->label(__('filament-panels::resources/pages/edit-record.form.actions.save.label'))
-            ->action(function (): void {
-                $this->form->validate();
-                if ($this->hasExpirationChanged()) {
-                    $this->showExpirationConfirmModal = true;
-                } else {
-                    $this->save();
-                }
-            })
+            ->action(fn (): mixed => $this->prepareSave())
             ->keyBindings(['mod+s']);
     }
 
@@ -306,6 +329,61 @@ class EditClient extends EditRecord
     public function closeExpirationConfirmModal(): void
     {
         $this->showExpirationConfirmModal = false;
+    }
+
+    public function prepareSave(): void
+    {
+        $this->form->validate();
+        if ($this->hasExpirationChanged()) {
+            $this->showExpirationConfirmModal = true;
+
+            return;
+        }
+
+        if ($this->willActivateClient()) {
+            $this->showActivationConfirmModal = true;
+
+            return;
+        }
+
+        $this->save();
+    }
+
+    public function willActivateClient(): bool
+    {
+        $raw = $this->form->getRawState();
+        $raw = is_array($raw) ? $raw : (is_object($raw) && method_exists($raw, 'toArray') ? $raw->toArray() : []);
+        $originalActive = $this->originalExpirationState['is_active'] ?? false;
+
+        return ! $originalActive && (bool) ($raw['is_active'] ?? false);
+    }
+
+    public function activationConfirmSummary(): string
+    {
+        $raw = $this->form->getRawState();
+        $raw = is_array($raw) ? $raw : (is_object($raw) && method_exists($raw, 'toArray') ? $raw->toArray() : []);
+        $duration = $raw['activation_duration'] ?? ($this->record->contracted_duration ?: '12');
+        $durationLabel = $duration === 'custom'
+            ? (string) __('client.form.custom_date')
+            : (string) __('client.form.months.'.(int) $duration);
+        $end = $this->normalizeFechaFinForComparison($raw['fecha_fin'] ?? null);
+        $endLabel = $end ? Carbon::parse($end)->format('d/m/Y') : '';
+
+        return (string) __('client.activation_confirm.body', [
+            'duration' => $durationLabel,
+            'date' => $endLabel,
+        ]);
+    }
+
+    public function confirmActivationSave(): void
+    {
+        $this->showActivationConfirmModal = false;
+        $this->save();
+    }
+
+    public function closeActivationConfirmModal(): void
+    {
+        $this->showActivationConfirmModal = false;
     }
 
     /**
@@ -323,6 +401,8 @@ class EditClient extends EditRecord
     {
         return view('filament.resources.client-resource.pages.edit-client-expiration-modal', [
             'showExpirationConfirmModal' => $this->showExpirationConfirmModal,
+            'showActivationConfirmModal' => $this->showActivationConfirmModal,
+            'activationConfirmSummary' => $this->showActivationConfirmModal ? $this->activationConfirmSummary() : '',
         ]);
     }
 

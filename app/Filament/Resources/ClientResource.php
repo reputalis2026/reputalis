@@ -314,7 +314,9 @@ class ClientResource extends Resource
                                 ?? (string) __('client.form.contracted_duration_missing'))
                             ->visible(fn (?Client $record): bool => $record !== null && $record->is_active !== true),
                         Forms\Components\Toggle::make('is_active')
-                            ->label(__('client.form.active'))
+                            ->label(fn (?Client $record): string => $record?->is_active
+                                ? __('client.form.active')
+                                : __('client.form.activate'))
                             ->default(false)
                             ->live()
                             ->disabled(fn () => ! auth()->user()?->isSuperAdmin())

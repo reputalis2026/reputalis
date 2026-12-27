@@ -24,6 +24,10 @@ return [
     ],
     'actions' => [
         'add' => 'Adicionar funcionário',
+        'activate' => 'Ativar',
+        'deactivate' => 'Desativar',
+        'activated' => 'Funcionário ativado',
+        'deactivated' => 'Funcionário desativado',
         'delete_confirm' => 'Eliminar :name? Esta ação não pode ser desfeita.',
         'link_copied' => 'Link do inquérito copiado',
         'delete_forbidden' => 'Não pode eliminar este funcionário',

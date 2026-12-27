@@ -272,6 +272,9 @@ class PuntosDeMejora extends Page
                             ->deletable(! $readOnly)
                             ->reorderable(! $readOnly)
                             ->collapsible()
+                            ->collapsed()
+                            ->collapseAllAction(fn (\Filament\Forms\Components\Actions\Action $action) => $action->label(__('client.survey.collapse_languages')))
+                            ->expandAllAction(fn (\Filament\Forms\Components\Actions\Action $action) => $action->label(__('client.survey.expand_languages')))
                             ->itemLabel(fn (array $state): ?string => $state['label_es'] ?? null),
                     ])
                     ->columns(1),

@@ -65,6 +65,19 @@ class RatingProjectionTest extends TestCase
         $this->assertSame(150, RatingProjection::fiveStarsNeededForTarget($stars, 4.5));
     }
 
+    public function test_displayed_tenth_uses_the_rounding_threshold(): void
+    {
+        $this->assertSame(4.55, RatingProjection::thresholdForDisplayed(4.6));
+        $this->assertSame(4.95, RatingProjection::thresholdForDisplayed(5.0));
+
+        $stars = [1 => 10, 2 => 10, 3 => 10, 4 => 10, 5 => 10];
+        // media 3.0; para mostrar 4,5 basta 4,45: (4.45*50 - 150)/(5-4.45) = 72.5/0.55 = 131.818 → 132
+        $this->assertSame(132, RatingProjection::fiveStarsNeededForDisplayed($stars, 4.5));
+        // para mostrar 5,0 basta 4,95: (4.95*100 - 400)/(0.05) con otra muestra de solo 4★
+        $fours = [1 => 0, 2 => 0, 3 => 0, 4 => 100, 5 => 0];
+        $this->assertSame(1900, RatingProjection::fiveStarsNeededForDisplayed($fours, 5.0));
+    }
+
     public function test_parse_stars_from_reviews_per_score_object(): void
     {
         $stars = PlaceMetrics::parseStars([

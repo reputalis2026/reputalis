@@ -41,7 +41,7 @@ return [
     ],
     'preview' => [
         'viewing' => 'Viewing the panel of :client',
-        'back' => 'Back to clients',
+        'back' => 'Back to :client',
         'back_to_calls' => 'Back to calls',
     ],
     'hub' => [
@@ -93,6 +93,7 @@ return [
         'activation_duration_help' => 'Required when activating the client. Choose a period or "Custom date" to set it manually.',
         'custom_date' => 'Custom date',
         'active' => 'Active client',
+        'activate' => 'Activate client',
         'active_help' => 'Only superadmin can activate/deactivate.',
         'admin_dni' => 'Admin ID',
         'admin_email' => 'Admin email',
@@ -174,6 +175,11 @@ return [
         'distributor_changed' => 'Distributor updated',
         'distributor_invalid' => 'That distributor cannot be assigned',
         'distributor_none' => 'No distributor',
+    ],
+    'activation_confirm' => [
+        'heading' => 'The client is going to be activated',
+        'body' => 'Duration: :duration. End date: :date. Do you want to activate it?',
+        'accept' => 'Accept',
     ],
     'notifications' => [
         'created_title' => 'Client created',
@@ -491,6 +497,8 @@ return [
         'answers' => 'Answers',
         'answers_options' => 'Answers / options',
         'add_answer' => 'Add answer',
+        'collapse_languages' => 'Collapse languages',
+        'expand_languages' => 'Expand languages',
         'no_answers' => 'There are no configured answers.',
         'saved' => 'Survey saved',
         'google_review_section' => 'Google Maps review',

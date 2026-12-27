@@ -154,8 +154,20 @@ class ClientExternalReputationSnapshot extends Model
             return null;
         }
 
-        $n = (int) ceil(($targetRating * $total - $weighted) / (5 - $targetRating));
+        $ratio = ($targetRating * $total - $weighted) / (5 - $targetRating);
+        $n = max(0, (int) ceil($ratio - 1e-6));
+        $reaches = static function (int $count) use ($weighted, $total, $targetRating): bool {
+            return ($weighted + 5 * $count) / ($total + $count) >= $targetRating - 1e-9;
+        };
 
-        return max(0, $n);
+        if (! $reaches($n)) {
+            $n++;
+        }
+
+        while ($n > 0 && $reaches($n - 1)) {
+            $n--;
+        }
+
+        return $n;
     }
 }

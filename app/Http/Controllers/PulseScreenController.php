@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\CsatSurvey;
 use App\Support\Pulse\FakePulseSector;
+use App\Support\SectorComparison\SectorListingComparison;
 use App\Support\Pulse\PulseMetrics;
 use App\Support\Pulse\PulseNotifications;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class PulseScreenController extends Controller
             'home' => $home,
             'externalError' => $this->metrics->externalError($client),
             'links' => $this->links($client),
-            'sector' => (new FakePulseSector)->forClient($client),
+            'sector' => $this->sectorData($client),
             'pulseBoot' => $launch ? 'launch' : 'app',
         ]));
     }
@@ -67,7 +68,7 @@ class PulseScreenController extends Controller
         $client = $this->client($clientCode);
 
         return view('pulse.sector', array_merge($this->frame($client, 'Comparativa sector'), [
-            'sector' => (new FakePulseSector)->forClient($client),
+            'sector' => $this->sectorData($client),
         ]));
     }
 
@@ -76,7 +77,7 @@ class PulseScreenController extends Controller
         $client = $this->client($clientCode);
 
         return view('pulse.sector-lista', array_merge($this->frame($client, 'Comparativa sector', url('/pulse/'.$client->code.'/sector')), [
-            'sector' => (new FakePulseSector)->forClient($client),
+            'sector' => $this->sectorData($client),
         ]));
     }
 
@@ -210,6 +211,15 @@ class PulseScreenController extends Controller
             'whatsapp' => $contact['whatsapp'],
             'contactName' => $contact['name'],
         ]));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function sectorData(Client $client): array
+    {
+        return app(SectorListingComparison::class)->pulse($client)
+            ?? (new FakePulseSector)->forClient($client);
     }
 
     private function client(string $clientCode): Client

@@ -548,8 +548,10 @@ class ClientDashboard extends Page
 
     public function getSectorComparison(): array
     {
-        return app(\App\Support\SectorComparison\FakeSectorComparisonBuilder::class)
-            ->build($this->getClientRecord());
+        $client = $this->getClientRecord();
+
+        return app(\App\Support\SectorComparison\SectorListingComparison::class)->dashboard($client)
+            ?? app(\App\Support\SectorComparison\FakeSectorComparisonBuilder::class)->build($client);
     }
 
     /**

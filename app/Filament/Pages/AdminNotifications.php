@@ -51,6 +51,40 @@ class AdminNotifications extends Page implements HasTable
         return auth()->user()?->isSuperAdmin() === true;
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        $count = static::pendingActivationCount();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return static::pendingActivationCount() > 0 ? 'success' : null;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return static::pendingActivationCount() > 0
+            ? __('panel.notifications.badge_pending')
+            : null;
+    }
+
+    public static function pendingActivationCount(): int
+    {
+        if (! auth()->id()) {
+            return 0;
+        }
+
+        return PanelMessageRecipient::query()
+            ->where('user_id', auth()->id())
+            ->whereHas('panelMessage', function (Builder $query): void {
+                $query->where('type', PanelMessage::TYPE_CLIENT_PENDING_ACTIVATION)
+                    ->whereHas('client', fn (Builder $client): Builder => $client->where('is_active', false));
+            })
+            ->count();
+    }
+
     protected function getTableQuery(): Builder
     {
         return PanelMessageRecipient::query()

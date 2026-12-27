@@ -24,6 +24,10 @@ return [
     ],
     'actions' => [
         'add' => 'Add employee',
+        'activate' => 'Activate',
+        'deactivate' => 'Deactivate',
+        'activated' => 'Employee activated',
+        'deactivated' => 'Employee deactivated',
         'delete_confirm' => 'Delete :name? This action cannot be undone.',
         'link_copied' => 'Survey link copied',
         'delete_forbidden' => 'You cannot delete this employee',

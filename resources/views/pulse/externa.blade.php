@@ -20,7 +20,7 @@
                 ])
             </section>
         @else
-            @if($summary['updated_label'])
+            @if($period !== 'ayer' && $summary['updated_label'])
                 <p class="muted">Google Maps · {{ $summary['updated_label'] }}</p>
             @endif
             <section class="kpis">

@@ -24,6 +24,10 @@ return [
     ],
     'actions' => [
         'add' => 'Añadir empleado',
+        'activate' => 'Activar',
+        'deactivate' => 'Desactivar',
+        'activated' => 'Empleado activado',
+        'deactivated' => 'Empleado desactivado',
         'delete_confirm' => '¿Eliminar a :name? Esta acción no se puede deshacer.',
         'link_copied' => 'Enlace de encuesta copiado',
         'delete_forbidden' => 'No puedes eliminar este empleado',

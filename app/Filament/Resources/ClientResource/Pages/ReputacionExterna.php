@@ -478,7 +478,7 @@ class ReputacionExterna extends Page
         $progressPct = (int) ($progress['percent'] ?? 0);
 
         $starsNeeded = $nextLevel !== null
-            ? RatingProjection::fiveStarsNeededForTarget($stars, $nextLevel)
+            ? RatingProjection::fiveStarsNeededForDisplayed($stars, $nextLevel)
             : null;
         if ($starsNeeded !== null && $starsNeeded < 0) {
             $starsNeeded = 0;

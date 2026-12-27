@@ -14,7 +14,7 @@
             Ordenadas por posición
         </p>
         <div class="list-meta">
-            <span>{{ $sector['analyzed'] }} farmacias</span>
+            <span>{{ $sector['analyzed'] }} {{ $sector['group_label'] ?? 'farmacias' }}</span>
             <span>Tu posición: {{ $fmt::ordinal($sector['position'], true) }}</span>
         </div>
         <section class="card">
@@ -22,7 +22,7 @@
                 <thead>
                     <tr>
                         <th>Pos.</th>
-                        <th>Farmacia</th>
+                        <th>{{ $sector['row_label'] ?? 'Farmacia' }}</th>
                         <th class="num">Nota</th>
                         <th class="num">Reseñas</th>
                     </tr>

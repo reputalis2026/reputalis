@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Client extends Model
 {
@@ -16,6 +17,17 @@ class Client extends Model
 
     public $incrementing = false;
     protected $keyType = 'string';
+
+    protected static function booted(): void
+    {
+        // La tabla genera el UUID, pero Eloquent no lo recoge tras el insert.
+        // Sin id en memoria, las personas de contacto se guardan con client_id vacío.
+        static::creating(function (Client $client): void {
+            if (! $client->getKey()) {
+                $client->setAttribute($client->getKeyName(), (string) Str::uuid());
+            }
+        });
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -238,6 +250,12 @@ class Client extends Model
     /**
      * Personas de contacto del cliente.
      */
+    public function sectorPostals(): HasMany
+    {
+        return $this->hasMany(ClientSectorPostal::class, 'client_id')
+            ->orderBy('postal_code');
+    }
+
     public function contacts(): HasMany
     {
         return $this->hasMany(ClientContact::class, 'client_id')

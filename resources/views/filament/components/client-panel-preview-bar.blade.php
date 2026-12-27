@@ -5,14 +5,14 @@
         $exitUrl = \App\Support\ClientPanel::previewExitUrl($client);
         $exitLabel = \App\Support\ClientPanel::cameFromCallsList()
             ? __('client.preview.back_to_calls')
-            : __('client.preview.back');
+            : __('client.preview.back', ['client' => $client->namecommercial]);
     @endphp
     @if ($client && filled($exitUrl))
         <div class="reputalis-admin-preview-bar" role="status">
             <span class="reputalis-admin-preview-bar-text">
                 {{ __('client.preview.viewing', ['client' => $client->namecommercial]) }}
             </span>
-            <a href="{{ $exitUrl }}" class="reputalis-admin-preview-bar-button" wire:navigate>
+            <a href="{{ $exitUrl }}" class="reputalis-admin-preview-bar-button" @if (\Filament\Support\Facades\FilamentView::hasSpaMode($exitUrl)) wire:navigate @endif>
                 <x-filament::icon icon="heroicon-m-arrow-left" class="h-4 w-4" />
                 <span>{{ $exitLabel }}</span>
             </a>

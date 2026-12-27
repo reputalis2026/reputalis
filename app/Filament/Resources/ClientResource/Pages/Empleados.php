@@ -108,12 +108,20 @@ class Empleados extends Page
         $this->employeeStatusTab = $tab === 'inactive' ? 'inactive' : 'active';
     }
 
+    public function deactivateEmployee(string $id): void
+    {
+        $this->setEmployeeActive($id, false);
+    }
+
+    public function activateEmployee(string $id): void
+    {
+        $this->setEmployeeActive($id, true);
+    }
+
     public function deleteEmployee(string $id): void
     {
-        $employee = Employee::find($id);
-        if (! $employee || $employee->client_id !== $this->getRecord()->id) {
-            Notification::make()->danger()->title(__('common.messages.not_authorized'))->send();
-
+        $employee = $this->employeeForThisClient($id);
+        if (! $employee) {
             return;
         }
         if ($employee->is_active) {
@@ -128,6 +136,41 @@ class Empleados extends Page
         }
         $employee->delete();
         Notification::make()->success()->title(__('employees.actions.deleted'))->send();
+    }
+
+    private function setEmployeeActive(string $id, bool $active): void
+    {
+        $employee = $this->employeeForThisClient($id);
+        if (! $employee) {
+            return;
+        }
+
+        if ((bool) $employee->is_active === $active) {
+            return;
+        }
+
+        $employee->update(['is_active' => $active]);
+        Notification::make()->success()->title(
+            $active ? __('employees.actions.activated') : __('employees.actions.deactivated')
+        )->send();
+    }
+
+    private function employeeForThisClient(string $id): ?Employee
+    {
+        if (! $this->canEditEmpleados()) {
+            Notification::make()->danger()->title(__('common.messages.not_authorized'))->send();
+
+            return null;
+        }
+
+        $employee = Employee::query()->find($id);
+        if (! $employee || (string) $employee->client_id !== (string) $this->getRecord()->id) {
+            Notification::make()->danger()->title(__('common.messages.not_authorized'))->send();
+
+            return null;
+        }
+
+        return $employee;
     }
 
     protected function getHeaderActions(): array

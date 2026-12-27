@@ -28,6 +28,28 @@ final class RatingProjection
     }
 
     /**
+     * Reseñas de 5★ para que Google muestre esa décima.
+     * 4,6 se enseña desde 4,55, no desde 4,60.
+     *
+     * @param  array{1?: int, 2?: int, 3?: int, 4?: int, 5?: int}  $stars
+     */
+    public static function fiveStarsNeededForDisplayed(array $stars, float $displayed): ?int
+    {
+        return self::fiveStarsNeededForTarget($stars, self::thresholdForDisplayed($displayed));
+    }
+
+    public static function thresholdForDisplayed(float $displayed): float
+    {
+        $displayed = round($displayed, 1);
+
+        if ($displayed <= 0.05) {
+            return max(0.0, $displayed);
+        }
+
+        return round($displayed - 0.05, 2);
+    }
+
+    /**
      * Tramo del arco «progreso hacia el objetivo» a partir de la nota real.
      *
      * La décima visible es el redondeo a 1 decimal. Si el valor exacto queda por

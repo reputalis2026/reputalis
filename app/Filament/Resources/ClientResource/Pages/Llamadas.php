@@ -162,6 +162,8 @@ class Llamadas extends Page implements HasTable
                         ->success()
                         ->title(__('client.calls.registered'))
                         ->send();
+
+                    $this->refreshCallsPanel(reloadPage: true);
                 }),
 
             HeaderAction::make('programar_proxima_llamada')
@@ -208,8 +210,32 @@ class Llamadas extends Page implements HasTable
                         ->success()
                         ->title(__('client.calls.next_scheduled'))
                         ->send();
+
+                    $this->refreshCallsPanel(reloadPage: true);
                 }),
         ];
+    }
+
+    private function refreshCallsPanel(bool $reloadPage = false): void
+    {
+        $record = $this->getRecord();
+        if ($record instanceof Client) {
+            $record->refresh();
+            $this->record = $record;
+        }
+
+        $this->flushCachedTableRecords();
+
+        if (! $reloadPage) {
+            return;
+        }
+
+        $parameters = ['record' => $this->getRecord()];
+        if (request()->query('from') === 'calls') {
+            $parameters['from'] = 'calls';
+        }
+
+        $this->redirect(ClientResource::getUrl('llamadas', $parameters), navigate: false);
     }
 
     protected function defaultNextCallAt(): \Carbon\Carbon
@@ -268,6 +294,8 @@ class Llamadas extends Page implements HasTable
                             ->success()
                             ->title(__('client.calls.notes_updated'))
                             ->send();
+
+                        $this->refreshCallsPanel();
                     }),
             ])
             ->emptyStateHeading(__('client.calls.empty_heading'))

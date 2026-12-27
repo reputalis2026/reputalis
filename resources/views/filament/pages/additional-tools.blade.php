@@ -67,59 +67,69 @@
         }
 
         .additional-tools-card--sectors {
-            background: #d1fae5;
-            border-color: #6ee7b7;
-            color: #065f46;
+            background: #dbeafe;
+            border-color: #93c5fd;
+            color: #1e3a8a;
         }
 
         .additional-tools-card--sectors .additional-tools-card-icon {
-            background: #059669;
-            color: #ecfdf5;
-            box-shadow: 0 0 0 3px rgba(5, 150, 105, .18);
+            background: #1d4ed8;
+            color: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, .16);
         }
 
         .additional-tools-card--sectors:hover {
-            border-color: #34d399;
+            border-color: #60a5fa;
+        }
+
+        .additional-tools-card--listings {
+            background: #f3f4f6;
+            border-color: #d1d5db;
+            color: #1f2937;
+        }
+
+        .additional-tools-card--listings .additional-tools-card-icon {
+            background: #4b5563;
+            color: #f9fafb;
+            box-shadow: 0 0 0 3px rgba(75, 85, 99, .16);
+        }
+
+        .additional-tools-card--listings:hover {
+            border-color: #9ca3af;
         }
 
         .additional-tools-card--images {
-            background: #ffedd5;
-            border-color: #fdba74;
-            color: #9a3412;
+            background: #e2e8f0;
+            border-color: #94a3b8;
+            color: #1e293b;
         }
 
         .additional-tools-card--images .additional-tools-card-icon {
-            background: #ea580c;
-            color: #fff7ed;
-            box-shadow: 0 0 0 3px rgba(234, 88, 12, .18);
+            background: #334155;
+            color: #f8fafc;
+            box-shadow: 0 0 0 3px rgba(51, 65, 85, .16);
         }
 
         .additional-tools-card--images:hover {
-            border-color: #fb923c;
+            border-color: #64748b;
         }
 
         .dark .additional-tools-card--sectors {
-            background: rgba(4, 120, 87, .42);
-            border-color: rgba(52, 211, 153, .35);
-            color: #a7f3d0;
+            background: rgba(29, 78, 216, .32);
+            border-color: rgba(147, 197, 253, .35);
+            color: #dbeafe;
         }
 
-        .dark .additional-tools-card--sectors .additional-tools-card-icon {
-            background: #10b981;
-            color: #022c22;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, .2);
+        .dark .additional-tools-card--listings {
+            background: rgba(75, 85, 99, .4);
+            border-color: rgba(209, 213, 219, .3);
+            color: #f3f4f6;
         }
 
         .dark .additional-tools-card--images {
-            background: rgba(154, 52, 18, .42);
-            border-color: rgba(251, 146, 60, .35);
-            color: #fdba74;
-        }
-
-        .dark .additional-tools-card--images .additional-tools-card-icon {
-            background: #f97316;
-            color: #431407;
-            box-shadow: 0 0 0 3px rgba(249, 115, 22, .2);
+            background: rgba(51, 65, 85, .45);
+            border-color: rgba(148, 163, 184, .35);
+            color: #e2e8f0;
         }
     </style>
 
@@ -138,6 +148,25 @@
                     </h3>
                     <p class="additional-tools-card-desc">
                         {{ __('panel.additional_tools.cards.sectors.description') }}
+                    </p>
+                </div>
+            </a>
+        @endif
+
+        @if ($this->canUploadListings())
+            <a
+                href="{{ \App\Filament\Pages\SectorListings::getUrl() }}"
+                class="additional-tools-card additional-tools-card--listings"
+            >
+                <div class="additional-tools-card-icon" aria-hidden="true">
+                    <x-filament::icon icon="heroicon-o-table-cells" class="h-6 w-6" />
+                </div>
+                <div class="additional-tools-card-body">
+                    <h3 class="additional-tools-card-title">
+                        {{ __('panel.additional_tools.cards.listings.title') }}
+                    </h3>
+                    <p class="additional-tools-card-desc">
+                        {{ __('panel.additional_tools.cards.listings.description') }}
                     </p>
                 </div>
             </a>

@@ -48,4 +48,9 @@ class AdditionalTools extends Page
     {
         return auth()->user()?->isSuperAdmin() === true;
     }
+
+    public function canUploadListings(): bool
+    {
+        return auth()->user()?->isSuperAdmin() === true;
+    }
 }

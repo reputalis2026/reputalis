@@ -41,7 +41,7 @@ return [
     ],
     'preview' => [
         'viewing' => 'Viendo el panel de :client',
-        'back' => 'Volver a clientes',
+        'back' => 'Volver a :client',
         'back_to_calls' => 'Volver a llamadas',
     ],
     'hub' => [
@@ -93,6 +93,7 @@ return [
         'activation_duration_help' => 'Obligatoria al activar el cliente. Elija un plazo o "Otra fecha" para indicar manualmente.',
         'custom_date' => 'Otra fecha',
         'active' => 'Cliente activo',
+        'activate' => 'Activar cliente',
         'active_help' => 'Solo superadmin puede activar/desactivar.',
         'admin_dni' => 'DNI Admin',
         'admin_email' => 'Correo Admin',
@@ -174,6 +175,11 @@ return [
         'distributor_changed' => 'Distribuidor actualizado',
         'distributor_invalid' => 'Ese distribuidor no se puede asignar',
         'distributor_none' => 'Sin distribuidor',
+    ],
+    'activation_confirm' => [
+        'heading' => 'Se va a activar el cliente',
+        'body' => 'Duración: :duration. Fecha de fin: :date. ¿Quieres activarlo?',
+        'accept' => 'Aceptar',
     ],
     'notifications' => [
         'created_title' => 'Cliente creado',
@@ -491,6 +497,8 @@ return [
         'answers' => 'Respuestas',
         'answers_options' => 'Respuestas / opciones',
         'add_answer' => 'Añadir respuesta',
+        'collapse_languages' => 'Contraer idiomas',
+        'expand_languages' => 'Expandir idiomas',
         'no_answers' => 'No hay respuestas configuradas.',
         'saved' => 'Encuesta guardada',
         'google_review_section' => 'Reseña en Google Maps',

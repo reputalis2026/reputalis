@@ -497,7 +497,7 @@
                             $currentTruncatedFmt = number_format($progressWindow['from'], 1, ',', '');
                             $progressInRange = $progressWindow['percent'];
                             $starsNeededNextLevel = $snapshot
-                                ? \App\Support\ExternalReputation\RatingProjection::fiveStarsNeededForTarget($snapshot->starsBreakdown(), $nextLevel)
+                                ? \App\Support\ExternalReputation\RatingProjection::fiveStarsNeededForDisplayed($snapshot->starsBreakdown(), $nextLevel)
                                 : null;
                             if ($starsNeededNextLevel !== null && $starsNeededNextLevel <= 0) $starsNeededNextLevel = 0;
                             $arcTotal = 173;

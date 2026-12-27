@@ -16,7 +16,13 @@
         <div class="sector-kpis">
             <div class="sector-kpi">
                 <span>Tu posición</span>
-                <strong><b>{{ $fmt::ordinal($sector['position']) }}</b><span class="of"> / {{ $sector['analyzed'] }}</span></strong>
+                @if (! empty($sector['empty']))
+                    <strong>Sin negocios en tus códigos</strong>
+                @elseif (! empty($sector['real']) && empty($sector['placed']))
+                    <strong>Sin posición</strong>
+                @else
+                    <strong><b>{{ $fmt::ordinal($sector['position']) }}</b><span class="of"> / {{ $sector['analyzed'] }}</span></strong>
+                @endif
             </div>
             <div class="sector-kpi is-analyzed">
                 <span>Competidores analizados</span>
@@ -25,15 +31,17 @@
             </div>
         </div>
 
-        <p class="sector-banner">
-            Con {{ $fmt::integer($sector['projection_stars']) }} reseñas de 5★ puedes alcanzar
-            la <b>{{ $fmt::ordinal($sector['projection_position'], true) }}</b> posición
-        </p>
+        @if ((int) ($sector['projection_stars'] ?? 0) > 0)
+            <p class="sector-banner">
+                Con {{ $fmt::integer($sector['projection_stars']) }} reseñas de 5★ puedes alcanzar
+                la <b>{{ $fmt::ordinal($sector['projection_position'], true) }}</b> posición
+            </p>
+        @endif
 
         <section class="card sector-chart">
             <header>
-                <h3>Farmacias por nota Google</h3>
-                <span>{{ $sector['analyzed'] }} farmacias</span>
+                <h3>{{ ucfirst($sector['group_label'] ?? 'farmacias') }} por nota Google</h3>
+                <span>{{ $sector['analyzed'] }} {{ $sector['group_label'] ?? 'farmacias' }}</span>
             </header>
             <div class="hist" role="img" aria-label="Farmacias por nota Google">
                 <div class="hist-labels">
@@ -47,10 +55,9 @@
                     @endforeach
                 </div>
                 <div class="hist-axis">
-                    <span>3,5</span>
-                    <span>4,0</span>
-                    <span>4,5</span>
-                    <span>5,0</span>
+                    @foreach ($sector['axis'] ?? ['3,5', '4,0', '4,5', '5,0'] as $tick)
+                        <span>{{ $tick }}</span>
+                    @endforeach
                 </div>
                 <p>Nota Google</p>
             </div>
@@ -65,7 +72,7 @@
                     <thead>
                         <tr>
                             <th>Pos.</th>
-                            <th>Farmacia</th>
+                            <th>{{ $sector['row_label'] ?? 'Farmacia' }}</th>
                             <th class="num">Nota</th>
                             <th class="num">Reseñas</th>
                         </tr>
@@ -91,7 +98,7 @@
 
         <section class="card sector-evo-card">
             <h3>Evolución de tu posición</h3>
-            <p class="sub">Últimos 6 meses</p>
+            <p class="sub">{{ $sector['evolution_label'] ?? 'Últimos 6 meses' }}</p>
             <div class="sector-evo">
                 @foreach($sector['evolution'] as $point)
                     <div>
@@ -104,6 +111,7 @@
             <p class="sector-hint">Una posición menor indica una mejor clasificación.</p>
         </section>
 
+        @if (($sector['territories'] ?? []) !== [])
         <section class="sector-zones">
             <h3>Tu posición territorial</h3>
             <div class="card">
@@ -131,5 +139,6 @@
                 @endforeach
             </div>
         </section>
+        @endif
     </main>
 @endsection

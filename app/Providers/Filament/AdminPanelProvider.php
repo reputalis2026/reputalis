@@ -40,6 +40,10 @@ class AdminPanelProvider extends PanelProvider
                 '*/admin/clients/*/empleados',
                 '*/admin/clients/*/ficha',
                 '*/admin/clients/*/edit',
+                '*/admin/client-calls',
+                '*/admin/client-calls?*',
+                '*/admin/clients/*/llamadas',
+                '*/admin/clients/*/llamadas?*',
             ])
             ->login(Login::class)
             ->profile(EditProfile::class)

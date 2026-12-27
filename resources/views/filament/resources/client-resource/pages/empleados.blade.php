@@ -88,6 +88,27 @@
                                                 >
                                                     {{ __('common.actions.edit') }}
                                                 </x-filament::button>
+                                                @if ($employee->is_active)
+                                                    <x-filament::button
+                                                        size="sm"
+                                                        color="gray"
+                                                        icon="heroicon-o-pause"
+                                                        outlined
+                                                        wire:click="deactivateEmployee('{{ $employee->id }}')"
+                                                    >
+                                                        {{ __('employees.actions.deactivate') }}
+                                                    </x-filament::button>
+                                                @else
+                                                    <x-filament::button
+                                                        size="sm"
+                                                        color="gray"
+                                                        icon="heroicon-o-play"
+                                                        outlined
+                                                        wire:click="activateEmployee('{{ $employee->id }}')"
+                                                    >
+                                                        {{ __('employees.actions.activate') }}
+                                                    </x-filament::button>
+                                                @endif
                                                 @if (! $employee->is_active)
                                                     <x-filament::button
                                                         size="sm"

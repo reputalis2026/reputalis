@@ -146,7 +146,7 @@ final class PulseMetrics
         $progress = $raw !== null ? RatingProjection::objectiveProgress($raw) : null;
         $target = $progress['to'] ?? null;
         $needed = $target !== null
-            ? RatingProjection::fiveStarsNeededForTarget($stars, (float) $target)
+            ? RatingProjection::fiveStarsNeededForDisplayed($stars, (float) $target)
             : null;
         $captured = $snapshot->captured_at?->timezone($this->timezone());
         $reviews = (int) $snapshot->reviews_total;

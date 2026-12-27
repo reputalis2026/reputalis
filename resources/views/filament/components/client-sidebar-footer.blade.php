@@ -19,7 +19,7 @@
         && ($user->isSuperAdmin() || $user->isDistributor())
         && \App\Support\ClientPanel::isPreview();
 @endphp
-@if ($user && ! $staffPreview)
+@if ($user)
     <div class="reputalis-client-sidebar-footer">
         <x-filament::dropdown
             placement="top-start"
@@ -44,7 +44,7 @@
             </x-slot>
 
             <x-filament::dropdown.list>
-                @if ($profileItem)
+                @if ($profileItem && ! $staffPreview)
                     <x-filament::dropdown.list.item
                         :href="$profileItem->getUrl()"
                         :icon="$profileItem->getIcon() ?? 'heroicon-m-user-circle'"
@@ -71,15 +71,17 @@
                     </x-filament::dropdown.list.item>
                 @endforeach
 
-                <x-filament::dropdown.list.item
-                    :action="$logoutItem?->getUrl() ?? filament()->getLogoutUrl()"
-                    :color="$logoutItem?->getColor()"
-                    :icon="$logoutItem?->getIcon() ?? \Filament\Support\Facades\FilamentIcon::resolve('panels::user-menu.logout-button') ?? 'heroicon-m-arrow-left-on-rectangle'"
-                    method="post"
-                    tag="form"
-                >
-                    {{ $logoutItem?->getLabel() ?? __('filament-panels::layout.actions.logout.label') }}
-                </x-filament::dropdown.list.item>
+                @unless ($staffPreview)
+                    <x-filament::dropdown.list.item
+                        :action="$logoutItem?->getUrl() ?? filament()->getLogoutUrl()"
+                        :color="$logoutItem?->getColor()"
+                        :icon="$logoutItem?->getIcon() ?? \Filament\Support\Facades\FilamentIcon::resolve('panels::user-menu.logout-button') ?? 'heroicon-m-arrow-left-on-rectangle'"
+                        method="post"
+                        tag="form"
+                    >
+                        {{ $logoutItem?->getLabel() ?? __('filament-panels::layout.actions.logout.label') }}
+                    </x-filament::dropdown.list.item>
+                @endunless
             </x-filament::dropdown.list>
         </x-filament::dropdown>
     </div>
