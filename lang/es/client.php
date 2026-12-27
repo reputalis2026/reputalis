@@ -43,6 +43,8 @@ return [
         'viewing' => 'Viendo el panel de :client',
         'back' => 'Volver a :client',
         'back_to_calls' => 'Volver a llamadas',
+        'view_app' => 'Ver aplicación',
+        'close_app' => 'Cerrar vista',
     ],
     'hub' => [
         'cards' => [

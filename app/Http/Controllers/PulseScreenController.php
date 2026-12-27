@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\CsatSurvey;
 use App\Support\Pulse\FakePulseSector;
+use App\Support\Pulse\PulsePath;
 use App\Support\SectorComparison\SectorListingComparison;
 use App\Support\Pulse\PulseMetrics;
 use App\Support\Pulse\PulseNotifications;
@@ -76,7 +77,7 @@ class PulseScreenController extends Controller
     {
         $client = $this->client($clientCode);
 
-        return view('pulse.sector-lista', array_merge($this->frame($client, 'Comparativa sector', url('/pulse/'.$client->code.'/sector')), [
+        return view('pulse.sector-lista', array_merge($this->frame($client, 'Comparativa sector', PulsePath::url($client, '/sector')), [
             'sector' => $this->sectorData($client),
         ]));
     }
@@ -99,7 +100,7 @@ class PulseScreenController extends Controller
         $detail = $this->metrics->employee($client, $employee, $period);
         abort_if($detail === null, 404);
 
-        return view('pulse.empleado', array_merge($this->frame($client, $detail['name'], url('/pulse/'.$client->code.'/equipo')), [
+        return view('pulse.empleado', array_merge($this->frame($client, $detail['name'], PulsePath::url($client, '/equipo')), [
             'period' => $period,
             'employee' => $detail,
         ]));
@@ -123,7 +124,7 @@ class PulseScreenController extends Controller
         $detail = $this->metrics->improvementDetail($client, $option, $period);
         abort_if($detail === null, 404);
 
-        return view('pulse.mejora', array_merge($this->frame($client, $detail['label'], url('/pulse/'.$client->code.'/mejoras')), [
+        return view('pulse.mejora', array_merge($this->frame($client, $detail['label'], PulsePath::url($client, '/mejoras')), [
             'period' => $period,
             'detail' => $detail,
         ]));
@@ -142,6 +143,12 @@ class PulseScreenController extends Controller
 
     public function readAlert(string $clientCode, string $alert): Response
     {
+        if (PulsePath::isPreview()) {
+            $this->client($clientCode);
+
+            return response()->noContent();
+        }
+
         $client = $this->client($clientCode);
         $row = $client->externalReputationAlerts()->whereKey($alert)->firstOrFail();
         $row->markAsRead();
@@ -151,6 +158,12 @@ class PulseScreenController extends Controller
 
     public function readSurveyAlert(Request $request, string $clientCode, string $survey): Response
     {
+        if (PulsePath::isPreview()) {
+            $this->client($clientCode);
+
+            return response()->noContent();
+        }
+
         $client = $this->client($clientCode);
         $exists = CsatSurvey::query()
             ->where('client_id', $client->id)
@@ -174,12 +187,18 @@ class PulseScreenController extends Controller
         return view('pulse.notificaciones', array_merge($this->frame($client, 'Notificaciones'), [
             'filter' => $filter,
             'notes' => (new PulseNotifications)->forClient($client, $this->readNotificationIds($request), $filter === 'sin_leer'),
-            'readUrl' => url('/pulse/'.$client->code.'/notificaciones/leidas'),
+            'readUrl' => PulsePath::url($client, '/notificaciones/leidas'),
         ]));
     }
 
     public function readNotifications(Request $request, string $clientCode): Response
     {
+        if (PulsePath::isPreview()) {
+            $this->client($clientCode);
+
+            return response()->noContent();
+        }
+
         $this->client($clientCode);
         $incoming = $request->input('ids', []);
         if (! is_array($incoming)) {
@@ -224,6 +243,13 @@ class PulseScreenController extends Controller
 
     private function client(string $clientCode): Client
     {
+        if (PulsePath::isPreview()) {
+            $preview = app('pulse.preview.client');
+            abort_unless($preview instanceof Client && $preview->code === $clientCode, 404);
+
+            return $preview;
+        }
+
         $user = Auth::user();
         if (! $user || ! $user->isClientOwner() || ! $user->ownedClient || $user->ownedClient->code !== $clientCode) {
             abort(403);
@@ -246,9 +272,11 @@ class PulseScreenController extends Controller
             'client' => $client,
             'showChrome' => $chrome,
             'heading' => $heading,
-            'backUrl' => $back ?? url('/pulse/'.$client->code.'/inicio'),
-            'homeUrl' => url('/pulse/'.$client->code.'/inicio'),
+            'backUrl' => $back ?? PulsePath::url($client, '/inicio'),
+            'homeUrl' => PulsePath::url($client, '/inicio'),
             'title' => $heading,
+            'pulsePreview' => PulsePath::isPreview(),
+            'pulseBase' => PulsePath::url($client),
         ];
     }
 
@@ -257,7 +285,7 @@ class PulseScreenController extends Controller
      */
     private function links(Client $client): array
     {
-        $base = url('/pulse/'.$client->code);
+        $base = PulsePath::url($client);
 
         return [
             'interna' => $base.'/interna',

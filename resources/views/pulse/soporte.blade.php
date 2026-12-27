@@ -69,6 +69,7 @@
                 <button type="button" class="btn" id="pulse-push-toggle">Activar</button>
             </div>
         </section>
+        @if(empty($pulsePreview))
         <form class="logout" id="pulse-logout" method="POST" action="{{ url('/logout') }}" onsubmit="try{localStorage.removeItem('pulse_auth')}catch(e){}">
             @csrf
             <button type="button" class="btn btn-ghost" id="pulse-logout-open">Cerrar sesión</button>
@@ -80,6 +81,7 @@
                 <button type="submit" class="btn" form="pulse-logout">Cerrar sesión</button>
             </div>
         </dialog>
+        @endif
     </main>
 @endsection
 

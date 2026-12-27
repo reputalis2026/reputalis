@@ -28,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         });
         $middleware->alias([
             'pulse.nocache' => \App\Http\Middleware\PreventPulsePageCache::class,
+            'pulse.preview' => \App\Http\Middleware\AuthorizePulsePreview::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

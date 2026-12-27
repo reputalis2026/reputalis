@@ -42,7 +42,7 @@
                         <tbody>
                             @foreach($report['rows'] as $row)
                                 <tr>
-                                    <td class="who"><i class="dot" style="background: {{ $row['color'] }}"></i><a class="row-link" href="{{ url('/pulse/'.$client->code.'/mejoras/'.$row['id']) }}">{{ $row['label'] }}</a></td>
+                                    <td class="who"><i class="dot" style="background: {{ $row['color'] }}"></i><a class="row-link" href="{{ $pulseBase }}/mejoras/{{ $row['id'] }}">{{ $row['label'] }}</a></td>
                                     <td class="num">{{ \App\Support\Pulse\PulseFormat::integer($row['times']) }}</td>
                                     <td class="num">{{ $row['share_label'] }}</td>
                                     <td class="chev" aria-hidden="true">›</td>

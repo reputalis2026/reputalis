@@ -92,6 +92,25 @@ Route::middleware(['auth', 'pulse.nocache'])->group(function () {
     Route::get('/pulse/{client_code}/notificaciones', [PulseScreenController::class, 'notificaciones'])->name('pulse.notificaciones');
     Route::post('/pulse/{client_code}/notificaciones/leidas', [PulseScreenController::class, 'readNotifications'])->name('pulse.notificaciones.leidas');
     Route::get('/pulse/{client_code}/soporte', [PulseScreenController::class, 'soporte'])->name('pulse.soporte');
+
+    Route::middleware('pulse.preview')->group(function () {
+        Route::get('/pulse-vista/{client_code}', [PulseScreenController::class, 'home'])->name('pulse.preview.home');
+        Route::get('/pulse-vista/{client_code}/inicio', [PulseScreenController::class, 'home'])->name('pulse.preview.inicio');
+        Route::get('/pulse-vista/{client_code}/interna', [PulseScreenController::class, 'interna'])->name('pulse.preview.interna');
+        Route::get('/pulse-vista/{client_code}/externa', [PulseScreenController::class, 'externa'])->name('pulse.preview.externa');
+        Route::get('/pulse-vista/{client_code}/sector/lista', [PulseScreenController::class, 'sectorLista'])->name('pulse.preview.sector.lista');
+        Route::get('/pulse-vista/{client_code}/sector', [PulseScreenController::class, 'sector'])->name('pulse.preview.sector');
+        Route::get('/pulse-vista/{client_code}/equipo/{employee}', [PulseScreenController::class, 'empleado'])->name('pulse.preview.empleado');
+        Route::get('/pulse-vista/{client_code}/equipo', [PulseScreenController::class, 'equipo'])->name('pulse.preview.equipo');
+        Route::get('/pulse-vista/{client_code}/mejoras/{option}', [PulseScreenController::class, 'mejora'])->name('pulse.preview.mejora');
+        Route::get('/pulse-vista/{client_code}/mejoras', [PulseScreenController::class, 'mejoras'])->name('pulse.preview.mejoras');
+        Route::get('/pulse-vista/{client_code}/alertas', [PulseScreenController::class, 'alertas'])->name('pulse.preview.alertas');
+        Route::post('/pulse-vista/{client_code}/alertas/{alert}/leida', [PulseScreenController::class, 'readAlert'])->name('pulse.preview.alertas.leida');
+        Route::post('/pulse-vista/{client_code}/alertas/encuesta/{survey}/leida', [PulseScreenController::class, 'readSurveyAlert'])->name('pulse.preview.alertas.encuesta');
+        Route::get('/pulse-vista/{client_code}/notificaciones', [PulseScreenController::class, 'notificaciones'])->name('pulse.preview.notificaciones');
+        Route::post('/pulse-vista/{client_code}/notificaciones/leidas', [PulseScreenController::class, 'readNotifications'])->name('pulse.preview.notificaciones.leidas');
+        Route::get('/pulse-vista/{client_code}/soporte', [PulseScreenController::class, 'soporte'])->name('pulse.preview.soporte');
+    });
 });
 
 Route::get('/survey', [SurveyController::class, 'show'])->name('survey');

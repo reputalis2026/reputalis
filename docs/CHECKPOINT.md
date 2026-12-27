@@ -49,7 +49,7 @@ Hecho aparte. [~~Cierre de sesión al ver el panel del cliente.~~](#sesion-panel
 33. [~~C2. Pendientes de activación: ir a activar y quitar la línea al activar.~~](#c2) OK
 34. [~~B12. El distribuidor contrata la duración y el superadmin la ve al activar.~~](#b12) OK
 35. [A7. Códigos postales de la comparativa, por cliente.](#a7)
-36. [A8. Ver la PWA del cliente en un marco de móvil.](#a8)
+36. [~~A8. Ver la PWA del cliente en un marco de móvil.~~](#a8) OK
 37. [~~E1. Tres cuentas demo y monitoreo de Google desde ya.~~](#e1) OK
 38. [E2. Scraping de diciembre y coste de Outscraper.](#e2)
 39. [~~E3. Subir el Excel en Herramientas, solo el superadmin.~~](#e3) OK
@@ -110,11 +110,11 @@ Hasta que no haya un listado real, los números de la PWA siguen siendo de demos
 
 <a id="a8"></a>
 
-### A8. Ver la PWA dentro del panel
+### A8. Ver la PWA dentro del panel. OK
 
-En el dashboard del cliente, un apartado nuevo abre en el centro un marco con forma de móvil y enseña la PWA tal como la ve ese cliente.
+En el menú lateral del cliente, el distribuidor y el superadmin pulsan «Ver aplicación». En el centro se abre un marco con forma de móvil y enseña la PWA tal como la ve ese cliente.
 
-La dirección normal de la PWA pide el usuario de la farmacia. Hace falta una vista de previsualización para el distribuidor y el superadmin.
+No pide el usuario de la farmacia. La vista no tiene el cierre de sesión de la aplicación. El cliente, en su propia sesión, sigue viendo ese botón.
 
 <a id="a9"></a>
 

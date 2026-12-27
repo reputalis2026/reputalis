@@ -469,7 +469,7 @@ final class PulseMetrics
                 'unread' => $unread,
                 'body' => null,
                 'link' => null,
-                'read_url' => url('/pulse/'.$client->code.'/alertas/encuesta/'.$survey->id.'/leida'),
+                'read_url' => PulsePath::url($client, '/alertas/encuesta/'.$survey->id.'/leida'),
             ];
         }
 
@@ -976,7 +976,7 @@ final class PulseMetrics
             'unread' => $alert->isUnread(),
             'body' => $body,
             'link' => $link,
-            'read_url' => url('/pulse/'.$client->code.'/alertas/'.$alert->id.'/leida'),
+            'read_url' => PulsePath::url($client, '/alertas/'.$alert->id.'/leida'),
         ];
     }
 

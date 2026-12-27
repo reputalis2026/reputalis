@@ -45,6 +45,7 @@ La ven igual el distribuidor y el superadmin.
 - Las cards de la entrada son azules y grises: resumen, ficha, encuesta, empleados y llamadas. Cada una en un tono distinto.
 - Dentro del resumen ya no salen Empleados, Certificados ni Informes.
 - Al entrar un distribuidor o un superadmin, el menú no muestra el cierre de sesión del cliente. Se vuelve con «Volver a clientes».
+- En el menú lateral del cliente, «Ver aplicación» abre en el centro un marco de móvil con la PWA de ese cliente. Se ven las mismas pantallas, sin el cierre de sesión.
 
 ## Encuesta
 
@@ -107,5 +108,4 @@ Las tres están en el distribuidor `distri1`. La reputación interna queda vací
 
 1. **B8. Orden de los campos al crear un cliente.** Los nombres ya están cambiados («Datos del cliente» y «Fecha de alta»). Falta que se diga en qué orden deben ir los campos.
 2. **A7. Códigos postales de la comparativa.** Falta la pantalla para añadir y guardar varios códigos en cada cliente. Los siete de Apollo ya están guardados. El resto de cuentas no tiene esa pantalla.
-3. **A8. Ver la aplicación en un marco de móvil.** No está empezado. Sería un apartado en el resumen del cliente, para el distribuidor y el superadmin.
-4. **E2. Scraping de diciembre.** Faltan las farmacias de toda España y las clínicas de medicina estética de Madrid, y la valoración del coste de Outscraper. El Excel de gimnasios de Málaga ya está subido.
+3. **E2. Scraping de diciembre.** Faltan las farmacias de toda España y las clínicas de medicina estética de Madrid, y la valoración del coste de Outscraper. El Excel de gimnasios de Málaga ya está subido.

@@ -33,6 +33,11 @@
         }
     })();
     </script>
+    @if(!empty($pulsePreview))
+    <script>
+        document.documentElement.classList.add('pulse-ready');
+    </script>
+    @else
     <script>
     (function () {
         var mode = @json($pulseBoot ?? 'app');
@@ -81,9 +86,10 @@
         });
     })();
     </script>
+    @endif
 </head>
 <body>
-    @if(($pulseBoot ?? 'app') !== 'login')
+    @if(($pulseBoot ?? 'app') !== 'login' && empty($pulsePreview))
         <div id="pulse-launch" class="splash">
             <img class="wordmark" src="{{ asset('img/pulse-wordmark.png') }}" alt="Reputalis">
             <span class="splash-rule"></span>
@@ -119,7 +125,7 @@
         if (link) window.location.href = link.href;
     });
     </script>
-    @if(($pulseBoot ?? 'app') !== 'login')
+    @if(($pulseBoot ?? 'app') !== 'login' && empty($pulsePreview))
         @include('pulse.partials.push')
     @endif
     @stack('scripts')

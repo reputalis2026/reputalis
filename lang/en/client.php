@@ -43,6 +43,8 @@ return [
         'viewing' => 'Viewing the panel of :client',
         'back' => 'Back to :client',
         'back_to_calls' => 'Back to calls',
+        'view_app' => 'View app',
+        'close_app' => 'Close view',
     ],
     'hub' => [
         'cards' => [

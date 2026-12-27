@@ -90,7 +90,7 @@
                 </table>
             </div>
             <p class="sector-hint">A igual nota Google, queda primero quien tiene más reseñas.</p>
-            <a class="sector-list-btn" href="{{ url('/pulse/'.$client->code.'/sector/lista') }}">
+            <a class="sector-list-btn" href="{{ $pulseBase }}/sector/lista">
                 Ver lista completa ({{ $sector['analyzed'] }})
                 <span aria-hidden="true">›</span>
             </a>

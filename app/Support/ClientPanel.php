@@ -299,7 +299,21 @@ class ClientPanel
                 ->visible(fn (): bool => self::isActive())
                 ->url(fn (): string => self::sectorUrl() ?? '#')
                 ->isActiveWhen(fn (): bool => self::isSectorActive()),
+            NavigationItem::make(fn (): string => __('client.preview.view_app'))
+                ->icon('heroicon-o-device-phone-mobile')
+                ->group(fn (): string => __('client.nav.groups.main'))
+                ->sort(4)
+                ->visible(fn (): bool => self::canPreviewPulse())
+                ->url('#ver-aplicacion')
+                ->isActiveWhen(fn (): bool => false),
         ];
+    }
+
+    public static function canPreviewPulse(): bool
+    {
+        $client = self::previewClient();
+
+        return $client !== null && $client->is_active;
     }
 
     public static function internalUrl(): ?string

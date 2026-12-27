@@ -31,7 +31,7 @@
                         @foreach($team['ranked'] as $row)
                             <tr>
                                 <td class="rank is-place">{{ $row['position'] }}</td>
-                                <td class="who"><a class="row-link" href="{{ url('/pulse/'.$client->code.'/equipo/'.$row['id']) }}">{{ $row['name'] }}</a></td>
+                                <td class="who"><a class="row-link" href="{{ $pulseBase }}/equipo/{{ $row['id'] }}">{{ $row['name'] }}</a></td>
                                 <td class="num">{{ $row['average_label'] ?? '—' }}</td>
                                 <td class="num">{{ \App\Support\Pulse\PulseFormat::integer($row['surveys']) }}</td>
                                 <td class="num">{{ \App\Support\Pulse\PulseFormat::integer($row['incidents']) }}</td>
@@ -41,7 +41,7 @@
                         @foreach($team['unranked'] as $row)
                             <tr>
                                 <td class="rank">—</td>
-                                <td class="who"><a class="row-link" href="{{ url('/pulse/'.$client->code.'/equipo/'.$row['id']) }}">{{ $row['name'] }}</a></td>
+                                <td class="who"><a class="row-link" href="{{ $pulseBase }}/equipo/{{ $row['id'] }}">{{ $row['name'] }}</a></td>
                                 <td class="num">{{ $row['average_label'] ?? '—' }}</td>
                                 <td class="num">{{ \App\Support\Pulse\PulseFormat::integer($row['surveys']) }}</td>
                                 <td class="num">{{ \App\Support\Pulse\PulseFormat::integer($row['incidents']) }}</td>
